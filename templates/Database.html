@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Database Taksonomi | PENGEN</title>
+    <style>
+      :root {
+        --navy: #1e3a8a;
+        --blue: #2563eb;
+        --violet: #7c3aed;
+        --canvas: #f8fafc;
+        --paper: #fff;
+        --border: #e2e8f0;
+        --ink: #0f172a;
+        --muted: #64748b;
+        --red: #b91c1c;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font:
+          15px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      header {
+        background: var(--navy);
+        color: #fff;
+        box-shadow: 0 2px 8px #0f172a18;
+      }
+      .head {
+        width: min(1200px, calc(100% - 32px));
+        min-height: 76px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        color: #fff;
+        text-decoration: none;
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      nav a {
+        padding: 9px 12px;
+        border-radius: 7px;
+        color: #fff;
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+      nav a:hover {
+        background: var(--blue);
+      }
+      nav a[aria-current="page"] {
+        background: var(--violet);
+      }
+      main {
+        width: min(1200px, calc(100% - 32px));
+        margin: 30px auto 48px;
+      }
+      .intro {
+        margin-bottom: 20px;
+      }
+      .intro h1 {
+        margin: 0 0 4px;
+        font-size: 1.65rem;
+      }
+      .intro p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.5fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .panel {
+        padding: 20px;
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        box-shadow: 0 2px 4px #0000000a;
+      }
+      .panel h2 {
+        margin: 0 0 16px;
+        font-size: 1.05rem;
+      }
+      .field {
+        margin-bottom: 14px;
+      }
+      label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--ink);
+        font-size: 0.84rem;
+        font-weight: 600;
+      }
+      input,
+      select {
+        width: 100%;
+        min-height: 42px;
+        padding: 9px 11px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ink);
+        outline: none;
+      }
+      input:focus,
+      select:focus {
+        border-color: var(--violet);
+        box-shadow: 0 0 0 3px #7c3aed24;
+      }
+      .primary {
+        min-height: 42px;
+        padding: 9px 15px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--navy);
+        color: #fff;
+        font-weight: 700;
+      }
+      .primary:hover {
+        background: var(--blue);
+      }
+      .groups {
+        display: grid;
+        gap: 12px;
+      }
+      .group {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .group:last-child {
+        border-bottom: 0;
+      }
+      .group h3 {
+        margin: 0 0 8px;
+        font-size: 0.9rem;
+      }
+      .item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 7px 0;
+        color: #334155;
+      }
+      .delete {
+        border: 1px solid #fecaca;
+        border-radius: 6px;
+        padding: 5px 9px;
+        background: #fef2f2;
+        color: var(--red);
+        font-size: 0.78rem;
+        font-weight: 600;
+      }
+      .delete:hover {
+        background: #fee2e2;
+      }
+      .status {
+        min-height: 22px;
+        margin-top: 12px;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      .status.error {
+        color: var(--red);
+      }
+      .empty {
+        color: var(--muted);
+        padding: 10px 0;
+      }
+      @media (max-width: 760px) {
+        .head {
+          padding: 14px 0;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .intro h1 {
+          font-size: 1.4rem;
+        }
+        .panel {
+          padding: 16px;
+        }
+      }
+    </style>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <div class="head">
+        <a class="brand" href="/">PENGEN <span style="font-size: 0.78rem; font-weight: 500; opacity: 0.85; margin-left: 4px;">AI-Powered v1.0</span></a>
+        <nav aria-label="Navigasi utama">
+          <a href="/">Beranda</a>
+          <a href="/database" aria-current="page">Database</a>
+          <a href="/bank-soal">Bank Soal</a>
+          <a href="/pengaturan">Pengaturan</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <h1>Database Taksonomi</h1>
+        <p>Kelola pilihan yang digunakan saat menyusun instrumen soal.</p>
+      </div>
+      <div class="layout">
+        <section class="panel" aria-labelledby="add-title">
+          <h2 id="add-title">Tambah item</h2>
+          <form id="itemForm">
+            <div class="field">
+              <label for="category">Kategori</label
+              ><select id="category" required></select>
+            </div>
+            <div class="field">
+              <label for="name">Nama item</label
+              ><input
+                id="name"
+                name="name"
+                placeholder="Contoh: Pecahan"
+                required
+                maxlength="120"
+              />
+            </div>
+            <button class="primary" type="submit">Tambah ke database</button>
+          </form>
+          <div
+            id="status"
+            class="status"
+            role="status"
+            aria-live="polite"
+          ></div>
+        </section>
+        <section class="panel" aria-labelledby="items-title">
+          <h2 id="items-title">Item tersimpan</h2>
+          <div id="taxonomyList" class="groups">
+            <div class="empty">Memuat database...</div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const categoryNames = {
+        materi: "Elemen / Materi",
+        submateri: "Sub Elemen / Sub Materi",
+        kompetensi: "Kompetensi",
+        subkompetensi: "Sub Kompetensi",
+        level_kognitif: "Level Kognitif",
+        konteks: "Konteks",
+        jenis_soal: "Jenis Soal",
+        tipe_soal: "Tipe Soal",
+        indikator: "Indikator",
+      };
+      const list = document.getElementById("taxonomyList"),
+        status = document.getElementById("status"),
+        category = document.getElementById("category");
+      function showStatus(message, isError = false) {
+        status.textContent = message;
+        status.classList.toggle("error", isError);
+      }
+      async function request(url, options = {}) {
+        const response = await fetch(url, {
+          headers: { "Content-Type": "application/json" },
+          ...options,
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok)
+          throw new Error(data.error || "Permintaan tidak berhasil.");
+        return data;
+      }
+      function render(data) {
+        list.replaceChildren();
+        const keys = Object.keys(categoryNames);
+        category.replaceChildren(
+          ...keys.map((key) => {
+            const option = document.createElement("option");
+            option.value = key;
+            option.textContent = categoryNames[key];
+            return option;
+          }),
+        );
+        let count = 0;
+        keys.forEach((key) => {
+          const items = data[key] || [];
+          if (!items.length) return;
+          count += items.length;
+          const group = document.createElement("div");
+          group.className = "group";
+          const heading = document.createElement("h3");
+          heading.textContent = categoryNames[key];
+          group.append(heading);
+          items.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "item";
+            const text = document.createElement("span");
+            text.textContent = item.name;
+            const remove = document.createElement("button");
+            remove.className = "delete";
+            remove.type = "button";
+            remove.textContent = "Hapus";
+            remove.setAttribute("aria-label", `Hapus ${item.name}`);
+            remove.addEventListener("click", () => removeItem(item));
+            row.append(text, remove);
+            group.append(row);
+          });
+          list.append(group);
+        });
+        if (!count)
+          list.innerHTML =
+            '<div class="empty">Belum ada item. Tambahkan item melalui formulir.</div>';
+      }
+      async function load() {
+        try {
+          render(await request("/api/taxonomy"));
+        } catch (error) {
+          list.textContent = error.message;
+          showStatus(error.message, true);
+        }
+      }
+      async function removeItem(item) {
+        if (!confirm(`Hapus item "${item.name}"?`)) return;
+        try {
+          await request(`/api/taxonomy/${item.id}`, { method: "DELETE" });
+          showStatus("Item berhasil dihapus.");
+          await load();
+        } catch (error) {
+          showStatus(error.message, true);
+        }
+      }
+      document
+        .getElementById("itemForm")
+        .addEventListener("submit", async (event) => {
+          event.preventDefault();
+          const name = document.getElementById("name").value.trim();
+          if (!name) return;
+          try {
+            await request("/api/taxonomy", {
+              method: "POST",
+              body: JSON.stringify({ category: category.value, name }),
+            });
+            document.getElementById("name").value = "";
+            showStatus("Item berhasil ditambahkan.");
+            await load();
+          } catch (error) {
+            showStatus(error.message, true);
+          }
+        });
+      load();
+    </script>
+    <footer class="site-footer">
+      <span>PENGEN</span>
+      <span>Pengembangan instrumen pembelajaran</span>
+    </footer>
+  </body>
+</html>

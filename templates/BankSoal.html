@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Bank Soal | PENGEN</title>
+    <style>
+      :root {
+        --navy: #1e3a8a;
+        --blue: #2563eb;
+        --violet: #7c3aed;
+        --canvas: #f8fafc;
+        --paper: #fff;
+        --border: #e2e8f0;
+        --ink: #0f172a;
+        --muted: #64748b;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--canvas);
+        color: var(--ink);
+        font:
+          15px/1.5 "Segoe UI",
+          Arial,
+          sans-serif;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      header {
+        background: var(--navy);
+        color: #fff;
+        box-shadow: 0 2px 8px #0f172a18;
+      }
+      .head {
+        width: min(1200px, calc(100% - 32px));
+        min-height: 76px;
+        margin: auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        color: #fff;
+        text-decoration: none;
+        font-size: 1.2rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+      nav {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      nav a {
+        padding: 9px 12px;
+        border-radius: 7px;
+        color: #fff;
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 500;
+      }
+      nav a:hover {
+        background: var(--blue);
+      }
+      nav a[aria-current="page"] {
+        background: var(--violet);
+      }
+      main {
+        width: min(1200px, calc(100% - 32px));
+        margin: 30px auto 48px;
+      }
+      .intro {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+      }
+      .intro h1 {
+        margin: 0 0 4px;
+        font-size: 1.65rem;
+      }
+      .intro p {
+        margin: 0;
+        color: var(--muted);
+      }
+      .actions {
+        display: flex;
+        gap: 9px;
+        flex-wrap: wrap;
+      }
+      .actions a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        padding: 8px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+        color: var(--navy);
+        text-decoration: none;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+      .actions a:hover {
+        border-color: var(--blue);
+        color: var(--blue);
+      }
+      .filters {
+        display: grid;
+        grid-template-columns: minmax(220px, 1fr) minmax(180px, 0.45fr);
+        gap: 12px;
+        margin-bottom: 16px;
+        padding: 16px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+      }
+      .filters label {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--ink);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+      .filters input,
+      .filters select {
+        width: 100%;
+        min-height: 42px;
+        padding: 8px 11px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 7px;
+        background: #fff;
+        color: var(--ink);
+        outline: none;
+      }
+      .filters input:focus,
+      .filters select:focus {
+        border-color: var(--violet);
+        box-shadow: 0 0 0 3px #7c3aed24;
+      }
+      .result-head {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 12px 0;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      .list {
+        display: grid;
+        gap: 12px;
+      }
+      .question {
+        padding: 18px 20px;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        box-shadow: 0 2px 4px #0000000a;
+      }
+      .question h2 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+      }
+      .meta {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .tag {
+        padding: 4px 8px;
+        border-radius: 5px;
+        background: #eff6ff;
+        color: #1e40af;
+        font-size: 0.74rem;
+        font-weight: 600;
+      }
+      .stem {
+        margin: 10px 0;
+        font-weight: 600;
+      }
+      .stimulus {
+        margin: 8px 0;
+        color: #475569;
+      }
+      .options {
+        display: grid;
+        gap: 5px;
+        margin: 10px 0;
+        padding-left: 20px;
+        color: #334155;
+      }
+      .answer {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid var(--border);
+        color: #334155;
+        font-size: 0.88rem;
+      }
+      .empty,
+      .error {
+        padding: 28px 18px;
+        text-align: center;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        color: var(--muted);
+      }
+      .error {
+        color: #b91c1c;
+      }
+      .loading {
+        color: var(--muted);
+      }
+      @media (max-width: 650px) {
+        .head {
+          padding: 14px 0;
+        }
+        .intro h1 {
+          font-size: 1.4rem;
+        }
+        .filters {
+          grid-template-columns: 1fr;
+        }
+        .question {
+          padding: 15px;
+        }
+      }
+    </style>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <header>
+      <div class="head">
+        <a class="brand" href="/">PENGEN <span style="font-size: 0.78rem; font-weight: 500; opacity: 0.85; margin-left: 4px;">AI-Powered v1.0</span></a>
+        <nav aria-label="Navigasi utama">
+          <a href="/">Beranda</a><a href="/database">Database</a
+          ><a href="/bank-soal" aria-current="page">Bank Soal</a
+          ><a href="/pengaturan">Pengaturan</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Bank Soal</h1>
+          <p>Telusuri butir yang sudah tersimpan di database lokal.</p>
+        </div>
+        <div class="actions">
+          <a href="/api/export">Ekspor JSON</a
+          ><a href="/api/export/docx">Ekspor DOCX</a>
+        </div>
+      </div>
+      <section class="filters" aria-label="Filter soal">
+        <div>
+          <label for="search">Cari soal</label
+          ><input
+            id="search"
+            type="search"
+            placeholder="Cari materi, indikator, atau naskah..."
+          />
+        </div>
+        <div>
+          <label for="level">Level kognitif</label
+          ><select id="level">
+            <option value="">Semua level</option>
+          </select>
+        </div>
+      </section>
+      <div class="result-head">
+        <span id="count">Memuat soal...</span
+        ><span>Maksimal 200 soal terbaru</span>
+      </div>
+      <section id="questions" class="list" aria-live="polite">
+        <div class="loading">Memuat bank soal...</div>
+      </section>
+    </main>
+    <script>
+      let questions = [];
+      const root = document.getElementById("questions"),
+        search = document.getElementById("search"),
+        level = document.getElementById("level"),
+        count = document.getElementById("count");
+      function addText(parent, tag, className, text) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        element.textContent = text;
+        parent.append(element);
+        return element;
+      }
+      function render() {
+        const term = search.value.trim().toLocaleLowerCase("id"),
+          chosenLevel = level.value;
+        const filtered = questions.filter((q) => {
+          const haystack = [
+            q.materi,
+            q.submateri,
+            q.kompetensi,
+            q.indikator,
+            q.stimulus,
+            q.pokok_soal,
+            q.explanation,
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLocaleLowerCase("id");
+          return (
+            (!term || haystack.includes(term)) &&
+            (!chosenLevel || q.level_kognitif === chosenLevel)
+          );
+        });
+        root.replaceChildren();
+        count.textContent = `${filtered.length} dari ${questions.length} soal`;
+        if (!filtered.length) {
+          addText(
+            root,
+            "div",
+            "empty",
+            questions.length
+              ? "Tidak ada soal yang cocok dengan pencarian."
+              : "Belum ada soal tersimpan.",
+          );
+          return;
+        }
+        filtered.forEach((q) => {
+          const card = document.createElement("article");
+          card.className = "question";
+          addText(
+            card,
+            "h2",
+            "",
+            `Soal #${q.id} · ${q.materi || "Tanpa materi"}`,
+          );
+          const tags = document.createElement("div");
+          tags.className = "meta";
+          [
+            q.jenjang,
+            q.mata_pelajaran,
+            q.kelas,
+            q.kurikulum,
+            q.level_kognitif,
+            q.jenis_soal,
+          ]
+            .filter(Boolean)
+            .forEach((value) => addText(tags, "span", "tag", value));
+          card.append(tags);
+          if (q.stimulus) addText(card, "p", "stimulus", q.stimulus);
+          addText(card, "p", "stem", q.pokok_soal || "Naskah soal kosong.");
+          if (Array.isArray(q.options) && q.options.length) {
+            const choices = document.createElement("ol");
+            choices.className = "options";
+            q.options.forEach((option) => addText(choices, "li", "", option));
+            card.append(choices);
+          }
+          const detail = [
+            q.indikator && `Indikator: ${q.indikator}`,
+            q.kompetensi && `Kompetensi: ${q.kompetensi}`,
+            q.subkompetensi && `Subkompetensi: ${q.subkompetensi}`,
+          ]
+            .filter(Boolean)
+            .join(" · ");
+          if (detail) addText(card, "div", "stimulus", detail);
+          const answer = document.createElement("div");
+          answer.className = "answer";
+          answer.textContent = `Kunci: ${q.answer || "Belum ditentukan"}${q.explanation ? ` · ${q.explanation}` : ""}`;
+          card.append(answer);
+          root.append(card);
+        });
+      }
+      async function load() {
+        try {
+          const response = await fetch("/api/questions");
+          if (!response.ok) throw new Error("Bank soal tidak dapat dimuat.");
+          questions = await response.json();
+          const levels = [
+            ...new Set(questions.map((q) => q.level_kognitif).filter(Boolean)),
+          ].sort();
+          levels.forEach((value) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            level.append(option);
+          });
+          render();
+        } catch (error) {
+          root.replaceChildren();
+          addText(root, "div", "error", error.message);
+          count.textContent = "Gagal memuat";
+        }
+      }
+      search.addEventListener("input", render);
+      level.addEventListener("change", render);
+      load();
+    </script>
+    <footer class="site-footer">
+      <span>PENGEN</span>
+      <span>Pengembangan instrumen pembelajaran</span>
+    </footer>
+  </body>
+</html>
