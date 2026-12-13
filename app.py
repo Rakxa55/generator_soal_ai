@@ -1,12 +1,128 @@
+from dotenv import load_dotenv
+load_dotenv()  # Load environment variables from .env file if present
 import ipaddress, json, os, socket, sqlite3
 from urllib.parse import urlsplit
 from pathlib import Path
-from flask import Flask, request, jsonify, render_template, send_file
+from flask import Flask, request, jsonify, render_template, send_file, session, redirect, url_for, render_template_string
 import openai
+from flask_talisman import Talisman
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
+from excel_db_manager import (
+    auto_seed_from_excel,
+    ensure_excel_synced,
+    sync_taxonomy_from_kurikulum,
+    get_excel_status,
+    import_excel_file,
+    add_kurikulum_row,
+    update_kurikulum_row,
+    delete_kurikulum_row,
+)
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = ROOT / "soal_ai.db"
 app = Flask(__name__)
+app.config["TEMPLATES_AUTO_RELOAD"] = True
+app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(24)
+
+# ===== SECURITY: Talisman (CSP, HSTS, security headers) =====
+csp = {
+    "default-src": "'self'",
+    "script-src": "'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+    "style-src": "'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+    "font-src": "'self'",
+    "img-src": "'self' data:",
+    "connect-src": "'self'",
+}
+Talisman(
+    app,
+    content_security_policy=csp,
+    force_https=False,  # Set True in production behind TLS proxy
+    session_cookie_secure=False,  # Set True in production
+    strict_transport_security=False,  # Set True in production
+    referrer_policy="strict-origin-when-cross-origin",
+    feature_policy={
+        "geolocation": "'none'",
+        "camera": "'none'",
+        "microphone": "'none'",
+    },
+)
+
+# ===== SECURITY: Rate Limiter =====
+limiter = Limiter(
+    get_remote_address,
+    app=app,
+    default_limits=["200 per day", "50 per hour"],
+    storage_uri="memory://",
+)
+
+LOGIN_HTML = """<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk | PENGEN</title>
+<style>body{font-family:"Segoe UI",Inter,Arial,sans-serif;background:#f8fafc;display:flex;align-items:center;justify-content:center;height:100vh;margin:0}.card{background:#fff;padding:28px;border-radius:12px;box-shadow:0 10px 25px rgba(15,23,42,0.1);width:100%;max-width:400px;box-sizing:border-box}.card h2{margin:0 0 16px;font-size:1.25rem}.input{width:100%;padding:10px 12px;margin:8px 0;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;box-sizing:border-box;font-size:0.9rem}.input:focus{border-color:#2563eb;outline:none}.btn{width:100%;padding:10px;background:#1e3a8a;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.95rem}.btn:hover{background:#1d4ed8}.err{color:#b91c1c;font-size:0.85rem;margin-top:10px;min-height:20px}.hint{margin-top:14px;font-size:0.82rem;color:#64748b}.hint code{background:#f1f5f9;padding:1px 6px;border-radius:4px}</style></head>
+<body><div class="card"><h2>Masuk ke PENGEN</h2><form id="loginForm"><input type="text" id="username" class="input" placeholder="Username" autocomplete="username" required /><input type="password" id="password" class="input" placeholder="Password" autocomplete="current-password" required /><div id="loginErr" class="err"></div><button type="submit" class="btn">Masuk</button></form><p class="hint">Admin default: <code>admin</code> / password: <code>admin</code></p></div>
+<script>document.getElementById("loginForm").onsubmit=async(e)=>{e.preventDefault();const u=document.getElementById("username").value;const p=document.getElementById("password").value;const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:u,password:p})});const d=await r.json();if(r.ok){window.location.href="/";}else{document.getElementById("loginErr").textContent=d.error||"Gagal masuk";}};</script></body></html>"""
+
+@app.before_request
+def require_auth_and_log():
+    public_paths = {"/login"}
+    api_public = {"/api/login", "/api/logout"}
+    if request.path in public_paths or request.path.startswith("/static") or request.path in api_public:
+        pass
+    elif request.path == "/":
+        if not session.get("user_id"):
+            return redirect(url_for("login_page"))
+    elif request.path in ("/pengaturan", "/database"):
+        if not session.get("user_id"):
+            return redirect(url_for("login_page"))
+        if session.get("role") != "admin":
+            return redirect(url_for("home"))
+    if not request.path.startswith("/static") and not request.path.startswith("/api/"):
+        try:
+            ip = request.remote_addr or "-"
+            uid = session.get("user_id")
+            with connect() as db:
+                db.execute(
+                    "INSERT INTO access_logs(user_id, ip_address, path) VALUES(?, ?, ?)",
+                    (uid, ip, request.path),
+                )
+        except Exception:
+            pass
+
+@app.get("/login")
+def login_page():
+    return render_template_string(LOGIN_HTML)
+
+@app.post("/api/login")
+def login():
+    p = request.get_json(force=True) or {}
+    username = str(p.get("username", "")).strip()
+    password = str(p.get("password", "")).strip()
+    with connect() as db:
+        user = db.execute("SELECT id, username, role FROM users WHERE username=? AND password=?", (username, password)).fetchone()
+    if not user:
+        return jsonify(error="Username atau password salah."), 401
+    session.clear()
+    session["user_id"] = user["id"]
+    session["username"] = user["username"]
+    session["role"] = user["role"]
+    return jsonify(ok=True, username=user["username"], role=user["role"])
+
+@app.get("/logout")
+def logout_page():
+    session.clear()
+    return redirect(url_for("login_page"))
+
+
+@app.get("/api/me")
+def api_me():
+    if not session.get("user_id"):
+        return jsonify(authenticated=False), 401
+    return jsonify(
+        authenticated=True,
+        user_id=session["user_id"],
+        username=session["username"],
+        role=session["role"],
+    )
 
 SEED = {
     "materi": ["Matematika", "Bahasa Indonesia", "IPA", "IPS", "Informatika"],
@@ -54,7 +170,37 @@ def init_db():
                     ("subkompetensi", f"{r['kko']} ({r['level']})")
                 )
 
+        # Tabel pengguna dan log akses untuk panel admin
+        db.execute("""CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT NOT NULL UNIQUE,
+            password TEXT NOT NULL DEFAULT '',
+            role TEXT NOT NULL DEFAULT 'user',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            last_access TEXT
+        )""")
+        cols = {r[1] for r in db.execute("PRAGMA table_info(users)").fetchall()}
+        if "password" not in cols:
+            db.execute("ALTER TABLE users ADD COLUMN password TEXT NOT NULL DEFAULT ''")
+        if "last_access" not in cols:
+            db.execute("ALTER TABLE users ADD COLUMN last_access TEXT")
+        db.execute("""CREATE TABLE IF NOT EXISTS access_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER,
+            ip_address TEXT,
+            path TEXT,
+            accessed_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id)
+        )""")
+        admin = db.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()
+        if not admin:
+            db.execute("INSERT INTO users(username, password, role) VALUES(?, ?, ?)", ("admin", "admin", "admin"))
+        else:
+            db.execute("UPDATE users SET password = COALESCE(NULLIF(password, ''), 'admin'), role = 'admin' WHERE username = 'admin'")
+
+auto_seed_from_excel(DB_PATH)
 init_db()
+sync_taxonomy_from_kurikulum(DB_PATH)
 
 @app.get("/")
 def home():
@@ -78,13 +224,10 @@ def get_settings():
     model = os.getenv("AI_MODEL", "").strip()
     if not model:
         model = "gemini-3.8-flash" if provider == "gemini" else "gpt-4.1-mini"
-    base_url = os.getenv("AI_BASE_URL", "https://api.openai.com/v1").strip()
-    if base_url and not base_url.endswith("/"):
-        base_url = base_url + "/"
+    # Hanya kembalikan info non-sensitif; JANGAN expose base_url
     return jsonify(
         ai_configured=bool(os.getenv("AI_API_KEY", "").strip()),
         provider=provider,
-        base_url=base_url,
         model=model,
     )
 
@@ -131,6 +274,7 @@ def update_settings():
     if not isinstance(payload, dict):
         return jsonify(error="Data pengaturan tidak valid."), 400
     if payload.get("clear_key") is True:
+        # Clear key hanya bisa via env var restart, tapi kita allow clear di memori
         os.environ.pop("AI_API_KEY", None)
         return jsonify(ai_configured=False)
 
@@ -150,9 +294,8 @@ def update_settings():
     if not parsed_url.hostname or parsed_url.username or parsed_url.password or parsed_url.query or parsed_url.fragment:
         return jsonify(error="Base URL tidak valid."), 400
 
-    api_key = str(payload.get("api_key", "")).strip()
-    if api_key:
-        os.environ["AI_API_KEY"] = api_key
+    # SECURITY: JANGAN terima api_key dari client. Key hanya via environment variable.
+    # if api_key: os.environ["AI_API_KEY"] = api_key  # DISABLED
     os.environ["AI_PROVIDER"] = provider
     os.environ["AI_BASE_URL"] = base_url
     os.environ["AI_MODEL"] = model
@@ -173,14 +316,31 @@ def get_taxonomy():
     return jsonify(data)
 
 @app.post("/api/taxonomy")
+@limiter.limit("30 per minute")
 def add_taxonomy():
     payload = request.get_json(force=True)
+    if not isinstance(payload, dict):
+        return jsonify(error="Body harus JSON object."), 400
     category = str(payload.get("category", "")).strip()
     name = str(payload.get("name", "")).strip()
     parent_id = payload.get("parent_id")
     allowed = set(SEED) | {"indikator"}
     if category not in allowed or not name:
         return jsonify(error="Kategori atau nama tidak valid."), 400
+    if len(name) > 120:
+        return jsonify(error="Nama terlalu panjang (maks 120 karakter)."), 400
+    # Validasi parent_id
+    if parent_id is not None:
+        try:
+            parent_id = int(parent_id)
+            if parent_id <= 0:
+                return jsonify(error="parent_id harus integer positif."), 400
+            with connect() as db:
+                exists = db.execute("SELECT 1 FROM taxonomy WHERE id=?", (parent_id,)).fetchone()
+                if not exists:
+                    return jsonify(error="parent_id tidak ditemukan."), 400
+        except (ValueError, TypeError):
+            return jsonify(error="parent_id harus integer."), 400
     try:
         with connect() as db:
             cur = db.execute("INSERT INTO taxonomy(category,name,parent_id) VALUES(?,?,?)",
@@ -191,6 +351,7 @@ def add_taxonomy():
         return jsonify(error="Item tersebut sudah ada."), 409
 
 @app.delete("/api/taxonomy/<int:item_id>")
+@limiter.limit("30 per minute")
 def delete_taxonomy(item_id):
     with connect() as db:
         row = db.execute("SELECT id FROM taxonomy WHERE id=?", (item_id,)).fetchone()
@@ -202,42 +363,102 @@ def delete_taxonomy(item_id):
 # ==========================================================
 # ENDPOINT DATA KURIKULUM MERDEKA & TAKSONOMI BLOOM (EXCEL)
 # ==========================================================
+@app.get("/api/kurikulum/list")
+def get_kurikulum_list():
+    ensure_excel_synced(DB_PATH)
+    with connect() as db:
+        rows = db.execute(
+            "SELECT DISTINCT COALESCE(NULLIF(TRIM(kurikulum), ''), 'merdeka belajar') AS kurikulum FROM kurikulum_merdeka ORDER BY kurikulum"
+        ).fetchall()
+    return jsonify([r["kurikulum"] for r in rows])
+
 @app.get("/api/kurikulum/jenjang")
 def get_kurikulum_jenjang():
+    kurikulum = request.args.get("kurikulum", "").strip()
     with connect() as db:
-        rows = db.execute("SELECT DISTINCT jenjang FROM kurikulum_merdeka ORDER BY jenjang").fetchall()
+        if kurikulum:
+            rows = db.execute(
+                """SELECT DISTINCT jenjang FROM kurikulum_merdeka
+                   WHERE COALESCE(kurikulum, 'merdeka belajar') = ?
+                   ORDER BY CASE jenjang
+                       WHEN 'SD/MI' THEN 0 WHEN 'SMP/MTs' THEN 1
+                       WHEN 'SMA/MA' THEN 2 WHEN 'SMK/MAK' THEN 3
+                       ELSE 4 END, jenjang""",
+                (kurikulum,),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                """SELECT DISTINCT jenjang FROM kurikulum_merdeka
+                   ORDER BY CASE jenjang
+                       WHEN 'SD/MI' THEN 0 WHEN 'SMP/MTs' THEN 1
+                       WHEN 'SMA/MA' THEN 2 WHEN 'SMK/MAK' THEN 3
+                       ELSE 4 END, jenjang"""
+            ).fetchall()
     return jsonify([r["jenjang"] for r in rows])
 
 @app.get("/api/kurikulum/kelas")
 def get_kurikulum_kelas():
+    kurikulum = request.args.get("kurikulum", "").strip()
     jenjang = request.args.get("jenjang", "").strip()
     with connect() as db:
-        rows = db.execute(
-            "SELECT DISTINCT kelas_fase FROM kurikulum_merdeka WHERE jenjang = ? ORDER BY id",
-            (jenjang,)
-        ).fetchall()
+        if kurikulum:
+            rows = db.execute(
+                "SELECT DISTINCT kelas_fase FROM kurikulum_merdeka WHERE COALESCE(kurikulum, 'merdeka belajar') = ? AND jenjang = ? ORDER BY id",
+                (kurikulum, jenjang),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                "SELECT DISTINCT kelas_fase FROM kurikulum_merdeka WHERE jenjang = ? ORDER BY id",
+                (jenjang,),
+            ).fetchall()
     return jsonify([r["kelas_fase"] for r in rows])
 
 @app.get("/api/kurikulum/mapel")
 def get_kurikulum_mapel():
+    kurikulum = request.args.get("kurikulum", "").strip()
     jenjang = request.args.get("jenjang", "").strip()
     kelas = request.args.get("kelas", "").strip()
     with connect() as db:
-        rows = db.execute(
-            "SELECT DISTINCT mata_pelajaran FROM kurikulum_merdeka WHERE jenjang = ? AND kelas_fase = ? ORDER BY mata_pelajaran",
-            (jenjang, kelas)
-        ).fetchall()
+        if kurikulum:
+            rows = db.execute(
+                "SELECT DISTINCT mata_pelajaran FROM kurikulum_merdeka WHERE COALESCE(kurikulum, 'merdeka belajar') = ? AND jenjang = ? AND kelas_fase = ? ORDER BY mata_pelajaran",
+                (kurikulum, jenjang, kelas),
+            ).fetchall()
+        else:
+            rows = db.execute(
+                "SELECT DISTINCT mata_pelajaran FROM kurikulum_merdeka WHERE jenjang = ? AND kelas_fase = ? ORDER BY mata_pelajaran",
+                (jenjang, kelas),
+            ).fetchall()
     return jsonify([r["mata_pelajaran"] for r in rows])
 
 @app.get("/api/kurikulum/cp")
 def get_kurikulum_cp():
+    kurikulum = request.args.get("kurikulum", "").strip()
     jenjang = request.args.get("jenjang", "").strip()
     kelas = request.args.get("kelas", "").strip()
     mapel = request.args.get("mapel", "").strip()
+    if not jenjang:
+        return jsonify(error="Jenjang wajib dipilih."), 400
+
+    filters = ["jenjang = ?"]
+    params = [jenjang]
+    if kurikulum:
+        filters.append("COALESCE(kurikulum, 'merdeka belajar') = ?")
+        params.append(kurikulum)
+    if kelas:
+        filters.append("kelas_fase = ?")
+        params.append(kelas)
+    if mapel:
+        filters.append("mata_pelajaran = ?")
+        params.append(mapel)
+
     with connect() as db:
         rows = db.execute(
-            "SELECT id, elemen, sub_elemen, capaian_pembelajaran FROM kurikulum_merdeka WHERE jenjang = ? AND kelas_fase = ? AND mata_pelajaran = ?",
-            (jenjang, kelas, mapel)
+            """SELECT id, elemen, sub_elemen, capaian_pembelajaran,
+                      COALESCE(sub_cp_kompetensi, '') AS sub_cp_kompetensi
+               FROM kurikulum_merdeka
+               WHERE """ + " AND ".join(filters),
+            params,
         ).fetchall()
     return jsonify([dict(r) for r in rows])
 
@@ -255,6 +476,144 @@ def get_kurikulum_kko():
                 "SELECT id, level, tingkatan_kognitif, kko FROM daftar_kko WHERE level != 'Level' ORDER BY level, kko"
             ).fetchall()
     return jsonify([dict(r) for r in rows])
+
+
+@app.get("/api/kurikulum/rows")
+def list_kurikulum_rows():
+    ensure_excel_synced(DB_PATH)
+    q = request.args.get("q", "").strip()
+    jenjang = request.args.get("jenjang", "").strip()
+    kelas = request.args.get("kelas", "").strip()
+    mapel = request.args.get("mapel", "").strip()
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except ValueError:
+        page = 1
+    try:
+        per_page = min(200, max(10, int(request.args.get("per_page", 50))))
+    except ValueError:
+        per_page = 50
+
+    where = []
+    params = []
+    if jenjang:
+        where.append("jenjang = ?")
+        params.append(jenjang)
+    if kelas:
+        where.append("kelas_fase = ?")
+        params.append(kelas)
+    if mapel:
+        where.append("mata_pelajaran = ?")
+        params.append(mapel)
+    if q:
+        like_q = f"%{q}%"
+        where.append(
+            "(kurikulum LIKE ? OR jenjang LIKE ? OR kelas_fase LIKE ? OR mata_pelajaran LIKE ? OR elemen LIKE ? OR sub_elemen LIKE ? OR capaian_pembelajaran LIKE ? OR sub_cp_kompetensi LIKE ?)"
+        )
+        params.extend([like_q] * 8)
+
+    where_sql = f"WHERE {' AND '.join(where)}" if where else ""
+    offset = (page - 1) * per_page
+
+    with connect() as db:
+        total = db.execute(
+            f"SELECT COUNT(*) FROM kurikulum_merdeka {where_sql}",
+            params,
+        ).fetchone()[0]
+        rows = db.execute(
+            f"""SELECT id, COALESCE(kurikulum, 'merdeka belajar') AS kurikulum,
+                       jenjang, kelas_fase, mata_pelajaran, elemen, sub_elemen,
+                       capaian_pembelajaran, COALESCE(sub_cp_kompetensi, '') AS sub_cp_kompetensi
+                FROM kurikulum_merdeka
+                {where_sql}
+                ORDER BY id ASC
+                LIMIT ? OFFSET ?""",
+            params + [per_page, offset],
+        ).fetchall()
+
+    total_pages = max(1, (total + per_page - 1) // per_page)
+    return jsonify(
+        rows=[dict(r) for r in rows],
+        total=total,
+        page=page,
+        per_page=per_page,
+        total_pages=total_pages,
+    )
+
+
+@app.post("/api/kurikulum/rows")
+def create_kurikulum_row():
+    data = request.get_json(silent=True) or {}
+    if not str(data.get("jenjang", "")).strip() or not str(data.get("mata_pelajaran", "")).strip():
+        return jsonify(error="Jenjang dan Mata Pelajaran wajib diisi."), 400
+    try:
+        item = add_kurikulum_row(data, db_path=DB_PATH)
+        sync_taxonomy_from_kurikulum(DB_PATH)
+        return jsonify(ok=True, item=item), 201
+    except Exception as e:
+        return jsonify(error=f"Gagal menambah data: {str(e)}"), 500
+
+
+@app.put("/api/kurikulum/rows/<int:row_id>")
+def edit_kurikulum_row(row_id):
+    data = request.get_json(silent=True) or {}
+    if not str(data.get("jenjang", "")).strip() or not str(data.get("mata_pelajaran", "")).strip():
+        return jsonify(error="Jenjang dan Mata Pelajaran wajib diisi."), 400
+    try:
+        item = update_kurikulum_row(row_id, data, db_path=DB_PATH)
+        if item is None:
+            return jsonify(error="Data tidak ditemukan."), 404
+        sync_taxonomy_from_kurikulum(DB_PATH)
+        return jsonify(ok=True, item=item)
+    except Exception as e:
+        return jsonify(error=f"Gagal memperbarui data: {str(e)}"), 500
+
+
+@app.delete("/api/kurikulum/rows/<int:row_id>")
+def remove_kurikulum_row(row_id):
+    try:
+        deleted = delete_kurikulum_row(row_id, db_path=DB_PATH)
+        if not deleted:
+            return jsonify(error="Data tidak ditemukan."), 404
+        sync_taxonomy_from_kurikulum(DB_PATH)
+        return jsonify(ok=True)
+    except Exception as e:
+        return jsonify(error=f"Gagal menghapus data: {str(e)}"), 500
+
+
+# ==========================================================
+# ENDPOINT STATUS & IMPORT EXCEL (DATABASE INTEGRASI)
+# ==========================================================
+@app.get("/api/excel-status")
+def excel_status():
+    return jsonify(get_excel_status(DB_PATH))
+
+
+@app.post("/api/import-excel")
+@limiter.limit("10 per minute")
+def import_excel():
+    if "file" not in request.files:
+        return jsonify(error="Tidak ada file yang diunggah."), 400
+    file = request.files["file"]
+    filename = file.filename or ""
+    if filename == "":
+        return jsonify(error="Nama file kosong."), 400
+    if not (filename.lower().endswith(".xlsx") or filename.lower().endswith(".xls")):
+        return jsonify(error="Format file tidak didukung. Gunakan .xlsx atau .xls."), 400
+
+    target_type = request.form.get("target_type", "auto").strip().lower()
+    if target_type not in ("auto", "kurikulum", "kko", "questions"):
+        return jsonify(error="target_type tidak valid."), 400
+
+    try:
+        ok, message = import_excel_file(file, target_type=target_type, db_path=DB_PATH)
+        if not ok:
+            return jsonify(error=message), 400
+        sync_taxonomy_from_kurikulum(DB_PATH)
+        return jsonify(ok=True, message=message)
+    except Exception as e:
+        return jsonify(error=f"Gagal mengimpor Excel: {str(e)}"), 500
+
 
 def fallback_generate(p):
     stem = p.get("pokok_soal") or f"Bagaimana penerapan konsep {p.get('submateri') or p.get('materi') or 'materi'} dalam situasi yang diberikan?"
@@ -357,15 +716,26 @@ Wajib mengembalikan JSON valid saja tanpa teks tambahan atau blok markdown denga
     return parse_ai_json(completion.choices[0].message.content)
 
 @app.post("/api/generate")
+@limiter.limit("10 per minute")
 def generate():
+    if not session.get("user_id"):
+        return jsonify(error="Login diperlukan untuk generate soal."), 401
+    # Validate content length limit (50 KB max)
+    if request.content_length and request.content_length > 50 * 1024:
+        return jsonify(error="Payload terlalu besar (maks 50 KB)."), 413
+
     p = request.get_json(force=True)
+    if not isinstance(p, dict):
+        return jsonify(error="Body harus JSON object."), 400
+
     try:
         jumlah_kata = int(p.get("jumlah_kata", 200))
     except (TypeError, ValueError):
         return jsonify(error="Jumlah kata harus berupa angka antara 1 dan 5000."), 400
-    if isinstance(p.get("jumlah_kata", 200), bool) or not 1 <= jumlah_kata <= 5000:
-        return jsonify(error="Jumlah kata harus berupa angka antara 1 dan 5000."), 400
+    if isinstance(p.get("jumlah_kata", 200), bool) or not 1 <= jumlah_kata <= 1000:
+        return jsonify(error="Jumlah kata harus berupa angka antara 1 dan 1000."), 400
     p["jumlah_kata"] = jumlah_kata
+
     required = ["materi", "kompetensi", "subkompetensi", "level_kognitif", "indikator"]
     missing = [x for x in required if not str(p.get(x, "")).strip()]
     if missing:
@@ -393,43 +763,38 @@ def generate():
         result["generation_mode"] = "ai"
         return jsonify(result)
     except openai.APIStatusError as e:
+        app.logger.error(f"AI API status error: {e.status_code}: {e}")
         if e.status_code == 404:
-            detail = e.body
-            if isinstance(detail, dict):
-                detail = detail.get("error", detail)
-                if isinstance(detail, dict):
-                    detail = detail.get("message", detail)
-            detail = str(detail or e.message)[:600]
-            label = "Gemini" if provider == "gemini" or "generativelanguage" in base_url.lower() else "Provider AI"
-            return jsonify(error=f"{label} mengembalikan HTTP 404: {detail}"), 502
+            return jsonify(error="Model tidak ditemukan. Periksa nama model di pengaturan."), 502
         messages = {
             400: "Provider menolak permintaan. Periksa model dan konfigurasi provider.",
-            401: "API key ditolak (HTTP 401). Periksa key yang dimasukkan.",
-            403: "Akses ditolak (HTTP 403). Periksa izin akun atau akses ke model.",
-            429: "Kuota atau batas permintaan tercapai (HTTP 429). Periksa billing dan limit akun.",
+            401: "API key ditolak. Periksa key di environment variable.",
+            403: "Akses ditolak. Periksa izin akun atau akses ke model.",
+            429: "Kuota atau batas permintaan tercapai. Periksa billing dan limit akun.",
         }
-        message = messages.get(e.status_code, f"Provider AI merespons HTTP {e.status_code}. Periksa konfigurasi dan coba lagi.")
+        message = messages.get(e.status_code, "Provider AI tidak tersedia. Coba lagi nanti.")
         return jsonify(error=message), 502
     except openai.APIConnectionError:
+        app.logger.error("AI connection error")
         return jsonify(error="Tidak dapat terhubung ke provider AI. Periksa Base URL dan koneksi internet."), 502
     except json.JSONDecodeError as e:
-        excerpt = e.doc[max(0, e.pos - 80):e.pos + 180].replace(api_key, "[redacted]").strip()
-        detail = f"{e.msg} pada posisi {e.pos}"
-        if excerpt:
-            detail += f"; cuplikan respons: {excerpt}"
-        return jsonify(error=f"Body respons provider bukan JSON: {detail}"), 502
+        app.logger.error(f"JSON decode error: {e}")
+        return jsonify(error="Respons provider tidak valid. Coba lagi."), 502
     except (KeyError, IndexError, TypeError) as e:
-        return jsonify(error=f"Struktur respons provider tidak lengkap ({type(e).__name__})."), 502
-    except openai.OpenAIError:
-        return jsonify(error="Permintaan ke provider AI gagal. Periksa provider, model, dan konfigurasi."), 502
+        app.logger.error(f"Response structure error: {type(e).__name__}: {e}")
+        return jsonify(error="Struktur respons provider tidak lengkap. Coba lagi."), 502
+    except openai.OpenAIError as e:
+        app.logger.error(f"OpenAI error: {e}")
+        return jsonify(error="Permintaan ke provider AI gagal. Periksa konfigurasi."), 502
     except RuntimeError as e:
-        detail = str(e).replace(api_key, "[redacted]")[:500]
-        return jsonify(error=detail), 502
+        app.logger.error(f"Runtime error: {e}")
+        return jsonify(error=f"Gagal memproses respons AI: {str(e)[:200]}"), 502
     except Exception as e:
-        detail = str(e).replace(api_key, "[redacted]")[:500]
-        return jsonify(error=f"AI gagal ({type(e).__name__}): {detail}"), 502
+        app.logger.exception("Unexpected error in generate")
+        return jsonify(error="Terjadi kesalahan internal. Coba lagi nanti."), 500
 
 @app.get("/api/questions")
+@limiter.limit("60 per minute")
 def list_questions():
     with connect() as db:
         rows = db.execute("SELECT * FROM questions ORDER BY id DESC LIMIT 200").fetchall()
@@ -442,6 +807,8 @@ def list_questions():
 
 @app.post("/api/questions")
 def save_question():
+    if not session.get("user_id"):
+        return jsonify(error="Login diperlukan untuk menyimpan soal."), 401
     p = request.get_json(force=True)
     fields = ["jenjang","mata_pelajaran","kelas","kurikulum","materi","submateri","kompetensi","subkompetensi","level_kognitif","konteks","jenis_soal","tipe_soal","indikator","stimulus","pokok_soal","answer","explanation","body"]
     vals = [p.get(k, "") for k in fields]
@@ -451,6 +818,73 @@ def save_question():
         (jenjang,mata_pelajaran,kelas,kurikulum,materi,submateri,kompetensi,subkompetensi,level_kognitif,konteks,jenis_soal,tipe_soal,indikator,stimulus,pokok_soal,answer,explanation,body,options_json,distractors)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (*vals, opts, int(p.get("distractors", 3) or 3)))
     return jsonify(id=cur.lastrowid, ok=True), 201
+
+
+# ==========================================================
+# ENDPOINT KELOLA PENGGUNA (ADMIN PANEL)
+# ==========================================================
+@app.get("/api/users")
+def list_users():
+    if not session.get("user_id"):
+        return jsonify(error="Login diperlukan."), 401
+    with connect() as db:
+        rows = db.execute(
+            "SELECT id, username, role, created_at, last_access FROM users ORDER BY id DESC"
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
+
+@app.post("/api/users")
+def create_user():
+    if not session.get("user_id") or session.get("role") != "admin":
+        return jsonify(error="Akses admin diperlukan."), 403
+    p = request.get_json(force=True)
+    if not isinstance(p, dict):
+        return jsonify(error="Body harus JSON object."), 400
+    username = str(p.get("username", "")).strip()
+    password = str(p.get("password", "")).strip()
+    role = str(p.get("role", "user")).strip()
+    if not username:
+        return jsonify(error="Username wajib diisi."), 400
+    if not password:
+        return jsonify(error="Password wajib diisi."), 400
+    if role not in ("admin", "user"):
+        role = "user"
+    try:
+        with connect() as db:
+            cur = db.execute(
+                "INSERT INTO users(username, password, role) VALUES(?, ?, ?)",
+                (username, password, role),
+            )
+        return jsonify(id=cur.lastrowid, username=username, role=role), 201
+    except sqlite3.IntegrityError:
+        return jsonify(error="Username sudah terdaftar."), 409
+
+
+@app.delete("/api/users/<int:user_id>")
+def delete_user(user_id):
+    if not session.get("user_id") or session.get("role") != "admin":
+        return jsonify(error="Akses admin diperlukan."), 403
+    with connect() as db:
+        cur = db.execute("DELETE FROM users WHERE id=?", (user_id,))
+        if cur.rowcount == 0:
+            return jsonify(error="User tidak ditemukan."), 404
+    return jsonify(ok=True)
+
+
+@app.get("/api/access-logs")
+def list_access_logs():
+    if not session.get("user_id") or session.get("role") != "admin":
+        return jsonify(error="Akses admin diperlukan."), 403
+    with connect() as db:
+        rows = db.execute(
+            """SELECT al.id, al.ip_address, al.path, al.accessed_at, u.username
+               FROM access_logs al
+               LEFT JOIN users u ON al.user_id = u.id
+               ORDER BY al.id DESC LIMIT 100"""
+        ).fetchall()
+    return jsonify([dict(r) for r in rows])
+
 
 @app.get("/api/export")
 def export_questions():
@@ -491,4 +925,4 @@ def export_docx():
     return send_file(output, as_attachment=True, download_name="bank-soal-pengen.docx", mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False)
+    app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)

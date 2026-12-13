@@ -3,20 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Pengaturan | PENGEN</title>
+    <title>Pengelola Pengguna | PENGEN</title>
     <style>
       :root {
         --navy: #1e3a8a;
         --blue: #2563eb;
-        --violet: #7c3aed;
+        --violet: #1d4ed8;
         --canvas: #f8fafc;
         --paper: #ffffff;
         --border: #e2e8f0;
         --ink: #0f172a;
         --muted: #64748b;
         --green: #047857;
+        --green-bg: #ecfdf5;
         --red: #b91c1c;
+        --red-bg: #fef2f2;
         --amber: #b45309;
+        --amber-bg: #fffbeb;
       }
       * {
         box-sizing: border-box;
@@ -25,10 +28,7 @@
         margin: 0;
         background: var(--canvas);
         color: var(--ink);
-        font:
-          15px/1.55 "Segoe UI",
-          Arial,
-          sans-serif;
+        font: 15px/1.55 "Segoe UI", Arial, sans-serif;
       }
       header {
         background: var(--navy);
@@ -71,7 +71,7 @@
         background: var(--violet);
       }
       main {
-        width: min(920px, calc(100% - 32px));
+        width: min(1120px, calc(100% - 32px));
         margin: 30px auto 48px;
       }
       .intro {
@@ -85,68 +85,120 @@
         margin: 0;
         color: var(--muted);
       }
+      .grid-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .stat-card {
+        background: var(--paper);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 16px 18px;
+        box-shadow: 0 2px 4px #0000000a;
+      }
+      .stat-card .value {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--ink);
+      }
+      .stat-card .label {
+        font-size: 0.82rem;
+        color: var(--muted);
+        margin-top: 4px;
+      }
       .panel {
         margin-bottom: 16px;
-        padding: 20px;
         background: var(--paper);
         border: 1px solid var(--border);
         border-radius: 10px;
         box-shadow: 0 2px 4px #0000000a;
+        overflow: hidden;
       }
-      .panel h2 {
-        margin: 0 0 12px;
-        font-size: 1.05rem;
-      }
-      .panel p {
-        margin: 8px 0;
-        color: #334155;
-      }
-      .statusline {
+      .panel-head {
+        padding: 16px 18px;
+        border-bottom: 1px solid var(--border);
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 10px;
         flex-wrap: wrap;
       }
-      .dot {
-        width: 9px;
-        height: 9px;
-        border-radius: 50%;
-        background: var(--amber);
+      .panel-head h2 {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
       }
-      .dot.on {
-        background: var(--green);
+      .panel-body {
+        padding: 16px 18px;
+      }
+      .table-wrap {
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--paper);
+      }
+      table.admin {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        min-width: 600px;
+      }
+      table.admin th,
+      table.admin td {
+        border: 1px solid var(--border);
+        padding: 8px 10px;
+        text-align: left;
+        vertical-align: middle;
+      }
+      table.admin thead th {
+        background: #f1f5f9;
+        color: var(--muted);
+        font-weight: 700;
+        font-size: 0.8rem;
+        white-space: nowrap;
+        position: sticky;
+        top: 0;
+      }
+      table.admin tbody tr:nth-child(even) {
+        background: #fafafa;
+      }
+      table.admin tbody tr:hover {
+        background: #eff6ff;
       }
       .badge {
-        padding: 4px 9px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 8px;
         border-radius: 999px;
-        background: #fff7ed;
-        color: var(--amber);
-        font-size: 0.78rem;
+        font-size: 0.76rem;
         font-weight: 700;
       }
-      .badge.on {
-        background: #ecfdf5;
+      .badge.admin {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+      .badge.user {
+        background: var(--green-bg);
         color: var(--green);
       }
-      .details {
-        display: grid;
-        grid-template-columns: 140px minmax(0, 1fr);
-        gap: 8px 16px;
-        margin: 16px 0 0;
-      }
-      .details dt {
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 0.82rem;
         color: var(--muted);
-        font-size: 0.85rem;
       }
-      .details dd {
-        margin: 0;
-        overflow-wrap: anywhere;
-        font-weight: 600;
-      }
-      .settings-grid {
+      .form-row {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        align-items: end;
+        margin-bottom: 10px;
+        flex-wrap: wrap;
       }
       .field {
         min-width: 0;
@@ -159,12 +211,13 @@
         margin: 0 0 6px;
         font-size: 0.84rem;
         font-weight: 600;
+        color: #334155;
       }
       .field input,
       .field select {
         width: 100%;
-        min-height: 42px;
-        padding: 9px 11px;
+        min-height: 40px;
+        padding: 8px 11px;
         border: 1.5px solid #cbd5e1;
         border-radius: 7px;
         background: #fff;
@@ -174,112 +227,123 @@
       .field input:focus,
       .field select:focus {
         border-color: var(--violet);
-        box-shadow: 0 0 0 3px #7c3aed24;
+        box-shadow: 0 0 0 3px #1d4ed824;
       }
-      .key-row {
-        display: flex;
-        gap: 8px;
-      }
-      .key-row input {
-        flex: 1;
-        min-width: 0;
-      }
-      .key-toggle,
-      .secondary,
-      .refresh {
+      .btn {
         min-height: 40px;
-        padding: 8px 12px;
-        border: 1px solid #cbd5e1;
+        padding: 8px 14px;
         border-radius: 7px;
+        border: 1px solid #cbd5e1;
         background: #fff;
         color: var(--navy);
         font-weight: 600;
         cursor: pointer;
+        font-size: 0.86rem;
       }
-      .key-toggle:hover,
-      .secondary:hover {
+      .btn:hover {
         border-color: var(--blue);
         color: var(--blue);
       }
-      .form-actions {
-        display: flex;
-        gap: 9px;
-        flex-wrap: wrap;
-        margin-top: 16px;
-      }
-      .save {
-        min-height: 40px;
-        padding: 9px 15px;
+      .btn.primary {
         border: 0;
-        border-radius: 7px;
         background: var(--navy);
         color: #fff;
-        font-weight: 700;
-        cursor: pointer;
       }
-      .save:hover {
+      .btn.primary:hover {
         background: var(--blue);
       }
-      .save:disabled,
-      .secondary:disabled {
-        opacity: 0.65;
-        cursor: wait;
+      .btn.danger {
+        border: 0;
+        background: var(--red);
+        color: #fff;
+        padding: 6px 10px;
+        min-height: auto;
+        font-size: 0.78rem;
       }
-      .refresh {
-        margin-top: 14px;
+      .btn.danger:hover {
+        background: #991b1b;
       }
+      .btn.small {
+        padding: 5px 10px;
+        min-height: 32px;
+        font-size: 0.8rem;
+      }
+      .btn-group {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .status {
+        margin-top: 10px;
+        min-height: 20px;
+        font-size: 0.85rem;
+      }
+      .status.ok { color: var(--green); }
+      .status.err { color: var(--red); }
+      .status.info { color: var(--muted); }
       .note {
         border-left: 3px solid var(--violet);
         padding: 10px 14px;
-        background: #f5f3ff;
+        background: #eff6ff;
         border-radius: 0 7px 7px 0;
         color: #334155;
+        font-size: 0.85rem;
+        margin-top: 10px;
       }
       .muted {
         color: var(--muted) !important;
         font-size: 0.84rem;
       }
-      #loadStatus,
-      #formStatus {
-        min-height: 20px;
-        margin-top: 10px;
+      .empty {
+        text-align: center;
+        padding: 24px;
         color: var(--muted);
-        font-size: 0.85rem;
       }
-      #formStatus.error {
-        color: var(--red);
-      }
-      #formStatus.success {
-        color: var(--green);
-      }
-      @media (max-width: 600px) {
-        .head {
-          padding: 14px 0;
-        }
-        .intro h1 {
-          font-size: 1.4rem;
-        }
-        .panel {
-          padding: 16px;
-        }
-        .details,
-        .settings-grid {
+      @media (max-width: 760px) {
+        .grid-stats {
           grid-template-columns: 1fr;
         }
-        .details dd {
-          margin-bottom: 8px;
+        .form-row {
+          grid-template-columns: 1fr;
         }
-        .field.full {
-          grid-column: auto;
-        }
-        .key-row {
+        .panel-head {
           flex-direction: column;
-        }
-        .key-toggle {
-          align-self: flex-start;
+          align-items: flex-start;
         }
       }
-    </style>
+
+.logout-float {
+  position: fixed;
+  left: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #991b1b;
+  border-radius: 8px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(127, 29, 29, 0.32);
+}
+.logout-float:hover {
+  background: #991b1b;
+}
+.logout-float:focus-visible {
+  outline: 3px solid #1e3a8a;
+  outline-offset: 3px;
+}
+.logout-float svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+</style>
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
@@ -293,248 +357,278 @@
           <a href="/">Beranda</a>
           <a href="/database">Database</a>
           <a href="/bank-soal">Bank Soal</a>
-          <a href="/pengaturan" aria-current="page">Pengaturan</a>
+          <a href="/pengaturan" aria-current="page">Pengelola Pengguna</a>
         </nav>
       </div>
     </header>
     <main>
       <div class="intro">
-        <h1>Pengaturan AI</h1>
-        <p>Atur provider dan periksa status koneksi generasi soal.</p>
+        <h1>Pengelola Pengguna</h1>
+        <p>Kelola akun aplikasi dan lihat siapa saja yang mengakses.</p>
       </div>
-      <section class="panel" aria-labelledby="connection-title">
-        <h2 id="connection-title">Koneksi model AI</h2>
-        <div class="statusline">
-          <span id="statusDot" class="dot" aria-hidden="true"></span>
-          <span id="statusBadge" class="badge">Memeriksa konfigurasi...</span>
+
+      <div class="grid-stats" id="stats">
+        <div class="stat-card">
+          <div class="value" id="statTotalUsers">-</div>
+          <div class="label">Total Pengguna</div>
         </div>
-        <dl class="details">
-          <dt>Status API</dt>
-          <dd id="apiState">Memeriksa...</dd>
-          <dt>Provider</dt>
-          <dd id="providerDisplay">-</dd>
-          <dt>Model</dt>
-          <dd id="modelDisplay">-</dd>
-          <dt>Base URL</dt>
-          <dd id="baseUrlDisplay">-</dd>
-        </dl>
-        <button id="refresh" class="refresh" type="button">
-          Periksa ulang
-        </button>
-        <div id="loadStatus" role="status" aria-live="polite"></div>
-      </section>
-      <section class="panel" aria-labelledby="setup-title">
-        <h2 id="setup-title">Konfigurasi layanan AI</h2>
-        <p>
-          API key dikirim ke server lokal dan hanya disimpan di memori proses.
-          Key tidak dikirim kembali ke browser atau ditulis ke file.
-        </p>
-        <form id="settingsForm">
-          <div class="settings-grid">
+        <div class="stat-card">
+          <div class="value" id="statAdmin">-</div>
+          <div class="label">Administrator</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" id="statLogs">-</div>
+          <div class="label">Log Akses</div>
+        </div>
+        <div class="stat-card">
+          <div class="value" id="statRecent">-</div>
+          <div class="label">Akses Terbaru</div>
+        </div>
+      </div>
+
+      <!-- Kelola pengguna -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>👥 Daftar Pengguna</h2>
+          <button id="btnReloadUsers" class="btn small" type="button">Muat ulang</button>
+        </div>
+        <div class="panel-body">
+          <div class="form-row">
             <div class="field">
-              <label for="provider">Provider</label>
-              <select id="provider" name="provider">
-                <option value="openai">OpenAI</option>
-                <option value="gemini">Google Gemini</option>
-                <option value="compatible">OpenAI-compatible</option>
+              <label for="newUsername">Username</label>
+              <input id="newUsername" placeholder="Contoh: guru1" />
+            </div>
+            <div class="field">
+              <label for="newPassword">Password</label>
+              <input id="newPassword" type="password" placeholder="Contoh: rahasia123" />
+            </div>
+            <div class="field">
+              <label for="newRole">Role</label>
+              <select id="newRole">
+                <option value="user">User</option>
+                <option value="admin">Administrator</option>
               </select>
             </div>
             <div class="field">
-              <label for="model">Model</label>
-              <input
-                id="model"
-                name="model"
-                value="gpt-4.1-mini"
-                required
-                maxlength="120"
-              />
-            </div>
-            <div class="field full">
-              <label for="baseUrl">Base URL</label>
-              <input
-                id="baseUrl"
-                name="baseUrl"
-                value="https://api.openai.com/v1"
-                type="url"
-                required
-                maxlength="300"
-              />
-            </div>
-            <div class="field full">
-              <label for="apiKey">API key baru</label>
-              <div class="key-row">
-                <input
-                  id="apiKey"
-                  name="apiKey"
-                  type="password"
-                  autocomplete="new-password"
-                  placeholder="Tempel key baru di sini"
-                  spellcheck="false"
-                />
-                <button
-                  id="toggleKey"
-                  class="key-toggle"
-                  type="button"
-                  aria-pressed="false"
-                >
-                  Tampilkan
-                </button>
-              </div>
+              <button id="btnAddUser" class="btn primary" type="button">Tambah</button>
             </div>
           </div>
-          <p class="muted">
-            Biarkan key kosong untuk mempertahankan key sesi yang sudah
-            tersimpan. Jangan gunakan key yang pernah terekspos.
-          </p>
-          <div class="form-actions">
-            <button id="saveSettings" class="save" type="submit">
-              Simpan pengaturan
-            </button>
-            <button id="clearKey" class="secondary" type="button">
-              Hapus key sesi
-            </button>
+          <div id="userStatus" class="status info"></div>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table class="admin">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Role</th>
+                  <th>Dibuat Pada</th>
+                  <th>Akses Terakhir</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="usersBody">
+                <tr><td colspan="5" class="empty">Memuat daftar pengguna...</td></tr>
+              </tbody>
+            </table>
           </div>
-          <div id="formStatus" role="status" aria-live="polite"></div>
-        </form>
-        <p class="note">
-          Konfigurasi berlaku sampai proses Flask dihentikan. Gunakan aplikasi
-          secara lokal dan jangan buka endpoint pengaturan ke jaringan publik.
-        </p>
+          <p class="note">Akun <span class="mono">admin</span> sudah dibuat secara default saat aplikasi pertama kali dijalankan. Jangan hapus akun admin terakhir.</p>
+        </div>
       </section>
-    </main>
-    <script>
-      const formStatus = document.getElementById("formStatus");
-      const provider = document.getElementById("provider");
-      const model = document.getElementById("model");
-      const baseUrl = document.getElementById("baseUrl");
 
-      async function loadSettings() {
-        const loadStatus = document.getElementById("loadStatus");
-        loadStatus.textContent = "Memuat status...";
+      <!-- Log akses -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>📋 Log Akses Aplikasi</h2>
+          <div class="btn-group">
+            <button id="btnReloadLogs" class="btn small" type="button">Muat ulang</button>
+          </div>
+        </div>
+        <div class="panel-body">
+          <div id="logStatus" class="status info"></div>
+          <div class="table-wrap" style="margin-top:12px;">
+            <table class="admin">
+              <thead>
+                <tr>
+                  <th>IP Address</th>
+                  <th>Halaman yang Diakses</th>
+                  <th>Waktu Akses</th>
+                  <th>User</th>
+                </tr>
+              </thead>
+              <tbody id="logsBody">
+                <tr><td colspan="4" class="empty">Memuat log akses...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="muted" style="margin-top:8px;">Setiap kunjungan ke halaman aplikasi dicatat (kecuali file statis dan panggilan API). Tampilkan maksimal 100 entri terbaru.</p>
+        </div>
+      </section>
+
+    </main>
+    <footer class="site-footer">
+      <span>PENGEN</span>
+      <span>Pengelola Pengguna &mdash; Akses dan keamanan aplikasi</span>
+    </footer>
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      async function api(url, options = {}) {
+        const r = await fetch(url, {
+          headers: { "Content-Type": "application/json" },
+          ...options,
+        });
+        if (r.status === 401 || r.status === 403) {
+          window.location.href = "/login";
+          return {};
+        }
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(data.error || "Permintaan gagal");
+        return data;
+      }
+
+      function setStatus(elId, msg, type = "info") {
+        const el = $(elId);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "status " + (type === "ok" ? "ok" : type === "err" ? "err" : "info");
+      }
+
+      // ---------- Stats ----------
+      async function loadStats() {
         try {
-          const response = await fetch("/api/settings");
-          const data = await response.json();
-          if (!response.ok)
-            throw new Error(
-              data.error || "Status konfigurasi tidak dapat dimuat.",
-            );
-          const configured = Boolean(data.ai_configured);
-          document
-            .getElementById("statusDot")
-            .classList.toggle("on", configured);
-          document
-            .getElementById("statusBadge")
-            .classList.toggle("on", configured);
-          document.getElementById("statusBadge").textContent = configured
-            ? "AI terkonfigurasi"
-            : "Mode demo";
-          document.getElementById("apiState").textContent = configured
-            ? "API key tersedia di server"
-            : "API key belum diatur";
-          document.getElementById("providerDisplay").textContent =
-            data.provider || "openai";
-          document.getElementById("modelDisplay").textContent =
-            data.model || "-";
-          document.getElementById("baseUrlDisplay").textContent =
-            data.base_url || "-";
-          provider.value = data.provider || "openai";
-          model.value = data.model || "gpt-4.1-mini";
-          baseUrl.value = data.base_url || "https://api.openai.com/v1";
-          loadStatus.textContent = "Status diperbarui.";
-        } catch (error) {
-          loadStatus.textContent = error.message;
+          const [users, logs] = await Promise.all([
+            api("/api/users"),
+            api("/api/access-logs"),
+          ]);
+          const totalUsers = users.length;
+          const adminCount = users.filter((u) => u.role === "admin").length;
+          $("statTotalUsers").textContent = totalUsers;
+          $("statAdmin").textContent = adminCount;
+          $("statLogs").textContent = logs.length;
+          $("statRecent").textContent = logs.slice(0, 5).length;
+          if (totalUsers === 0) {
+            $("statTotalUsers").parentElement.querySelector(".value").classList.add("warn");
+          }
+        } catch (e) {
+          console.error("Gagal memuat statistik:", e);
         }
       }
 
-      provider.addEventListener("change", () => {
-        const presets = {
-          openai: { base: "https://api.openai.com/v1", model: "gpt-4.1-mini" },
-          gemini: {
-            base: "https://generativelanguage.googleapis.com/v1beta",
-            model: "gemini-3.8-flash",
-          },
-          compatible: { base: "", model: "" },
-        };
-        const preset = presets[provider.value];
-        if (preset.base) baseUrl.value = preset.base;
-        if (preset.model) model.value = preset.model;
+      // ---------- Users ----------
+      async function loadUsers() {
+        try {
+          const users = await api("/api/users");
+          const body = $("usersBody");
+          body.innerHTML = "";
+          if (!users.length) {
+            body.innerHTML = `<tr><td colspan="5" class="empty">Belum ada pengguna.</td></tr>`;
+          } else {
+            users.forEach((u) => {
+              const tr = document.createElement("tr");
+              const isAdmin = u.role === "admin";
+              tr.innerHTML = `
+                <td>${u.username}</td>
+                <td><span class="badge ${isAdmin ? "admin" : "user"}">${isAdmin ? "Administrator" : "User"}</span></td>
+                <td class="mono">${u.created_at || "-"}</td>
+                <td class="mono">${u.last_access || "-"} </td>
+                <td>
+                  ${!isAdmin ? `<button class="btn danger btn-small" data-id="${u.id}" data-name="${u.username}">Hapus</button>` : `<span class="muted">tidak dapat dihapus</span>`}
+                </td>
+              `;
+              body.append(tr);
+            });
+            body.querySelectorAll(".danger").forEach((b) => {
+              b.addEventListener("click", async () => {
+                if (!confirm(`Hapus pengguna "${b.dataset.name}"?`)) return;
+                try {
+                  await api(`/api/users/${b.dataset.id}`, { method: "DELETE" });
+                  await loadUsers();
+                  await loadStats();
+                  setStatus("userStatus", "Pengguna dihapus.", "ok");
+                } catch (e) {
+                  setStatus("userStatus", e.message, "err");
+                }
+              });
+            });
+          }
+          setStatus("userStatus", `${users.length} pengguna dimuat.`, "ok");
+        } catch (e) {
+          setStatus("userStatus", "Gagal memuat pengguna: " + e.message, "err");
+        }
+      }
+
+      $("btnAddUser").addEventListener("click", async () => {
+        const username = $("newUsername").value.trim();
+        const password = $("newPassword").value.trim();
+        const role = $("newRole").value;
+        if (!username) {
+          setStatus("userStatus", "Username wajib diisi.", "err");
+          return;
+        }
+        if (!password) {
+          setStatus("userStatus", "Password wajib diisi.", "err");
+          return;
+        }
+        try {
+          await api("/api/users", {
+            method: "POST",
+            body: JSON.stringify({ username, password, role }),
+          });
+          $("newUsername").value = "";
+          $("newPassword").value = "";
+          await loadUsers();
+          await loadStats();
+          setStatus("userStatus", "Pengguna ditambahkan.", "ok");
+        } catch (e) {
+          setStatus("userStatus", e.message, "err");
+        }
       });
 
-      document
-        .getElementById("toggleKey")
-        .addEventListener("click", (event) => {
-          const input = document.getElementById("apiKey");
-          const show = input.type === "password";
-          input.type = show ? "text" : "password";
-          event.currentTarget.textContent = show ? "Sembunyikan" : "Tampilkan";
-          event.currentTarget.setAttribute("aria-pressed", String(show));
-        });
-
-      document
-        .getElementById("settingsForm")
-        .addEventListener("submit", async (event) => {
-          event.preventDefault();
-          formStatus.className = "";
-          formStatus.textContent = "Menyimpan konfigurasi...";
-          const payload = {
-            provider: provider.value,
-            model: model.value.trim(),
-            base_url: baseUrl.value.trim(),
-            api_key: document.getElementById("apiKey").value,
-          };
-          try {
-            const response = await fetch("/api/settings", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
+      // ---------- Access logs ----------
+      async function loadLogs() {
+        try {
+          const logs = await api("/api/access-logs");
+          const body = $("logsBody");
+          body.innerHTML = "";
+          if (!logs.length) {
+            body.innerHTML = `<tr><td colspan="4" class="empty">Belum ada log akses.</td></tr>`;
+          } else {
+            logs.forEach((l) => {
+              const tr = document.createElement("tr");
+              tr.innerHTML = `
+                <td class="mono">${l.ip_address || "-"}</td>
+                <td class="mono">${l.path || "-"}</td>
+                <td class="mono">${l.accessed_at || "-"}</td>
+                <td>${l.username || "-"} </td>
+              `;
+              body.append(tr);
             });
-            const result = await response.json();
-            if (!response.ok)
-              throw new Error(result.error || "Pengaturan gagal disimpan.");
-            document.getElementById("apiKey").value = "";
-            formStatus.className = "success";
-            formStatus.textContent = result.ai_configured
-              ? "Pengaturan tersimpan. Key hanya aktif di memori server."
-              : "Pengaturan tersimpan, tetapi API key belum diatur.";
-            await loadSettings();
-          } catch (error) {
-            formStatus.className = "error";
-            formStatus.textContent = error.message;
           }
-        });
+          setStatus("logStatus", `${logs.length} entri log dimuat.`, "ok");
+        } catch (e) {
+          setStatus("logStatus", "Gagal memuat log: " + e.message, "err");
+        }
+      }
 
-      document
-        .getElementById("clearKey")
-        .addEventListener("click", async () => {
-          formStatus.className = "";
-          formStatus.textContent = "Menghapus key sesi...";
-          try {
-            const response = await fetch("/api/settings", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ clear_key: true }),
-            });
-            const result = await response.json();
-            if (!response.ok)
-              throw new Error(result.error || "Key gagal dihapus.");
-            document.getElementById("apiKey").value = "";
-            formStatus.className = "success";
-            formStatus.textContent = "Key sesi dihapus.";
-            await loadSettings();
-          } catch (error) {
-            formStatus.className = "error";
-            formStatus.textContent = error.message;
-          }
-        });
+      // ---------- Actions ----------
+      $("btnReloadUsers").addEventListener("click", () => {
+        loadUsers();
+        loadStats();
+      });
+      $("btnReloadLogs").addEventListener("click", loadLogs);
 
-      document
-        .getElementById("refresh")
-        .addEventListener("click", loadSettings);
-      loadSettings();
-    </script>
-    <footer class="site-footer">
-      <span>PENGEN</span>
-      <span>Pengembangan instrumen pembelajaran</span>
-    </footer>
-  </body>
+      // ---------- Init ----------
+      loadStats();
+      loadUsers();
+      loadLogs();
+
+</script>
+<a class="logout-float" href="/logout" aria-label="Keluar dari aplikasi" title="Keluar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"></path>
+    <path d="M17 16l5-4-5-4"></path>
+    <path d="M22 12H10"></path>
+  </svg>
+  Keluar
+</a>
+</body>
 </html>

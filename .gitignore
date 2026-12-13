@@ -1,0 +1,7 @@
+.env
+.venv/
+.venv-*/
+__pycache__/
+*.py[cod]
+soal_ai.db
+nul

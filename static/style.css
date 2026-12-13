@@ -1,14 +1,14 @@
 /* =========================================================
    PENGEN APP - MASTER STYLESHEET
-   Identity: Academic Trust (Navy) + AI Powered (Violet)
+   Identity: Academic Trust (Navy) + Biru Pendidikan (Cobalt)
    ========================================================= */
 
 :root {
   --primary: #1E3A8A;
   --primary-hover: #1D4ED8;
-  --ai-violet: #7C3AED;
+  --ai-violet: #1D4ED8;
   --ai-violet-hover: #2563EB;
-  --ai-violet-bg: #F5F3FF;
+  --ai-violet-bg: #EFF6FF;
   --success: #059669;
   --success-bg: #D1FAE5;
   --warning: #D97706;
@@ -136,7 +136,7 @@ input, select, textarea {
   background: var(--ai-violet);
   color: #fff;
   border-radius: 10px;
-  box-shadow: 0 10px 22px rgba(124, 58, 237, 0.25);
+  box-shadow: 0 10px 22px rgba(29, 78, 216, 0.25);
 }
 
 .btn-ai-generate:hover,

@@ -3,15 +3,15 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Database Taksonomi | PENGEN</title>
+    <title>Database - Kurikulum Merdeka</title>
     <style>
       :root {
         --navy: #1e3a8a;
         --blue: #2563eb;
-        --violet: #7c3aed;
+        --violet: #1d4ed8;
         --canvas: #f8fafc;
-        --paper: #fff;
-        --border: #e2e8f0;
+        --paper: #ffffff;
+        --border: #cbd5e1;
         --ink: #0f172a;
         --muted: #64748b;
         --red: #b91c1c;
@@ -23,14 +23,12 @@
         margin: 0;
         background: var(--canvas);
         color: var(--ink);
-        font:
-          15px/1.5 "Segoe UI",
-          Arial,
-          sans-serif;
+        font: 14px/1.45 "Segoe UI", Arial, sans-serif;
       }
       button,
       input,
-      select {
+      select,
+      textarea {
         font: inherit;
       }
       button {
@@ -42,8 +40,8 @@
         box-shadow: 0 2px 8px #0f172a18;
       }
       .head {
-        width: min(1200px, calc(100% - 32px));
-        min-height: 76px;
+        width: min(1560px, calc(100% - 28px));
+        min-height: 70px;
         margin: auto;
         display: flex;
         align-items: center;
@@ -77,139 +75,366 @@
       nav a[aria-current="page"] {
         background: var(--violet);
       }
+
       main {
-        width: min(1200px, calc(100% - 32px));
-        margin: 30px auto 48px;
+        width: min(1560px, calc(100% - 28px));
+        margin: 18px auto 40px;
       }
-      .intro {
-        margin-bottom: 20px;
-      }
-      .intro h1 {
-        margin: 0 0 4px;
-        font-size: 1.65rem;
-      }
-      .intro p {
-        margin: 0;
-        color: var(--muted);
-      }
-      .layout {
-        display: grid;
-        grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.5fr);
-        gap: 18px;
-        align-items: start;
-      }
-      .panel {
-        padding: 20px;
+
+      .db-panel {
         background: var(--paper);
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        box-shadow: 0 2px 4px #0000000a;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
       }
-      .panel h2 {
-        margin: 0 0 16px;
-        font-size: 1.05rem;
-      }
-      .field {
-        margin-bottom: 14px;
-      }
-      label {
-        display: block;
-        margin-bottom: 6px;
-        color: var(--ink);
-        font-size: 0.84rem;
-        font-weight: 600;
-      }
-      input,
-      select {
-        width: 100%;
-        min-height: 42px;
-        padding: 9px 11px;
-        border: 1.5px solid #cbd5e1;
-        border-radius: 7px;
-        background: #fff;
-        color: var(--ink);
-        outline: none;
-      }
-      input:focus,
-      select:focus {
-        border-color: var(--violet);
-        box-shadow: 0 0 0 3px #7c3aed24;
-      }
-      .primary {
-        min-height: 42px;
-        padding: 9px 15px;
-        border: 0;
-        border-radius: 7px;
-        background: var(--navy);
-        color: #fff;
-        font-weight: 700;
-      }
-      .primary:hover {
-        background: var(--blue);
-      }
-      .groups {
-        display: grid;
-        gap: 12px;
-      }
-      .group {
-        padding: 14px 0;
-        border-bottom: 1px solid var(--border);
-      }
-      .group:last-child {
-        border-bottom: 0;
-      }
-      .group h3 {
-        margin: 0 0 8px;
-        font-size: 0.9rem;
-      }
-      .item {
+
+      .db-topbar {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding: 7px 0;
-        color: #334155;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
       }
-      .delete {
-        border: 1px solid #fecaca;
-        border-radius: 6px;
-        padding: 5px 9px;
-        background: #fef2f2;
-        color: var(--red);
+
+      .add-trigger-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .btn-tambah-label {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 6px 18px;
+        border: 1.5px solid #334155;
+        border-radius: 10px;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.15s, border-color 0.15s;
+      }
+      .btn-tambah-label:hover {
+        background: #f1f5f9;
+        border-color: var(--blue);
+      }
+
+      .btn-edit-circle {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border: 0;
+        border-radius: 50%;
+        background: #2563eb;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.28);
+        transition: background 0.15s, transform 0.15s;
+      }
+      .btn-edit-circle:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+      }
+
+      .excel-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        color: #065f46;
         font-size: 0.78rem;
         font-weight: 600;
       }
-      .delete:hover {
-        background: #fee2e2;
+
+      .filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
       }
-      .status {
-        min-height: 22px;
-        margin-top: 12px;
-        color: var(--muted);
+      .filter-bar select,
+      .filter-bar input {
+        height: 34px;
+        min-height: 34px;
+        padding: 4px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--ink);
         font-size: 0.84rem;
       }
-      .status.error {
+      .filter-bar input {
+        width: 230px;
+      }
+      .filter-bar select {
+        max-width: 190px;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid #64748b;
+        border-radius: 4px;
+        background: #ffffff;
+      }
+
+      table.db-table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1080px;
+        font-size: 0.84rem;
+      }
+      table.db-table th,
+      table.db-table td {
+        border: 1px solid #94a3b8;
+        padding: 6px 9px;
+        text-align: center;
+        vertical-align: middle;
+      }
+      table.db-table thead th {
+        background: #d9d9d9;
+        color: #0f172a;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      table.db-table thead th.col-wrap {
+        white-space: normal;
+        min-width: 190px;
+      }
+      table.db-table tbody tr:nth-child(even) {
+        background: #f8fafc;
+      }
+      table.db-table tbody tr:hover {
+        background: #eff6ff;
+      }
+      table.db-table td.text-left {
+        text-align: left;
+      }
+      table.db-table td.actions-cell {
+        white-space: nowrap;
+        width: 78px;
+      }
+      .row-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #1e3a8a;
+        margin: 0 2px;
+      }
+      .row-btn:hover {
+        background: #eff6ff;
+        border-color: var(--blue);
+      }
+      .row-btn.del {
+        color: var(--red);
+        border-color: #fecaca;
+        background: #fef2f2;
+      }
+      .row-btn.del:hover {
+        background: #fee2e2;
+      }
+
+      .pagination-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      .page-controls {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .page-btn {
+        padding: 5px 11px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .page-btn:hover:not(:disabled) {
+        background: #eff6ff;
+        border-color: var(--blue);
+        color: var(--navy);
+      }
+      .page-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .status-msg {
+        margin-top: 8px;
+        font-size: 0.84rem;
+        min-height: 20px;
+        color: #065f46;
+      }
+      .status-msg.error {
         color: var(--red);
       }
-      .empty {
-        color: var(--muted);
-        padding: 10px 0;
+
+      /* Modal Tambah / Edit Item */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1000;
       }
+      .modal-backdrop.open {
+        display: flex;
+      }
+      .modal-card {
+        width: min(680px, 100%);
+        max-height: 92vh;
+        overflow-y: auto;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid #cbd5e1;
+        box-shadow: 0 20px 40px rgba(15, 23, 42, 0.22);
+        padding: 20px 22px;
+      }
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 14px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .modal-header h2 {
+        margin: 0;
+        font-size: 1.08rem;
+      }
+      .modal-close {
+        border: 0;
+        background: #f1f5f9;
+        color: #334155;
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        font-weight: 700;
+      }
+      .modal-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px 12px;
+      }
+      .modal-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .modal-field.full {
+        grid-column: 1 / -1;
+      }
+      .modal-field label {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #334155;
+      }
+      .modal-field input,
+      .modal-field textarea {
+        width: 100%;
+        padding: 7px 10px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--ink);
+        font-size: 0.88rem;
+      }
+      .modal-field textarea {
+        min-height: 68px;
+        resize: vertical;
+      }
+      .modal-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #e2e8f0;
+      }
+      .btn-secondary {
+        padding: 8px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #334155;
+        font-weight: 600;
+      }
+      .btn-primary {
+        padding: 8px 16px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--blue);
+        color: #ffffff;
+        font-weight: 700;
+      }
+      .btn-primary:hover {
+        background: var(--violet);
+      }
+
       @media (max-width: 760px) {
-        .head {
-          padding: 14px 0;
-        }
-        .layout {
+        .modal-grid {
           grid-template-columns: 1fr;
         }
-        .intro h1 {
-          font-size: 1.4rem;
-        }
-        .panel {
-          padding: 16px;
+        .filter-bar input {
+          width: 100%;
         }
       }
-    </style>
+
+.logout-float {
+  position: fixed;
+  left: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #991b1b;
+  border-radius: 8px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(127, 29, 29, 0.32);
+}
+.logout-float:hover {
+  background: #991b1b;
+}
+.logout-float:focus-visible {
+  outline: 3px solid #1e3a8a;
+  outline-offset: 3px;
+}
+.logout-float svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+</style>
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
@@ -218,7 +443,18 @@
   <body>
     <header>
       <div class="head">
-        <a class="brand" href="/">PENGEN <span style="font-size: 0.78rem; font-weight: 500; opacity: 0.85; margin-left: 4px;">AI-Powered v1.0</span></a>
+        <a class="brand" href="/"
+          >PENGEN
+          <span
+            style="
+              font-size: 0.78rem;
+              font-weight: 500;
+              opacity: 0.85;
+              margin-left: 4px;
+            "
+            >AI-Powered v1.0</span
+          ></a
+        >
         <nav aria-label="Navigasi utama">
           <a href="/">Beranda</a>
           <a href="/database" aria-current="page">Database</a>
@@ -227,157 +463,470 @@
         </nav>
       </div>
     </header>
+
     <main>
-      <div class="intro">
-        <h1>Database Taksonomi</h1>
-        <p>Kelola pilihan yang digunakan saat menyusun instrumen soal.</p>
-      </div>
-      <div class="layout">
-        <section class="panel" aria-labelledby="add-title">
-          <h2 id="add-title">Tambah item</h2>
-          <form id="itemForm">
-            <div class="field">
-              <label for="category">Kategori</label
-              ><select id="category" required></select>
-            </div>
-            <div class="field">
-              <label for="name">Nama item</label
-              ><input
-                id="name"
-                name="name"
-                placeholder="Contoh: Pecahan"
-                required
-                maxlength="120"
-              />
-            </div>
-            <button class="primary" type="submit">Tambah ke database</button>
-          </form>
-          <div
-            id="status"
-            class="status"
-            role="status"
-            aria-live="polite"
-          ></div>
-        </section>
-        <section class="panel" aria-labelledby="items-title">
-          <h2 id="items-title">Item tersimpan</h2>
-          <div id="taxonomyList" class="groups">
-            <div class="empty">Memuat database...</div>
+      <section class="db-panel">
+        <div class="db-topbar">
+          <div class="add-trigger-group">
+            <button
+              type="button"
+              id="openAddLabelBtn"
+              class="btn-tambah-label"
+              title="Tambah item baru ke database & Excel"
+            >
+              Tambah item
+            </button>
+            <button
+              type="button"
+              id="openAddIconBtn"
+              class="btn-edit-circle"
+              title="Untuk menambah isi tabel"
+              aria-label="Tambah isi tabel"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </button>
+            <span class="excel-badge" id="excelBadge">
+              Terintegrasi: final kurikulum merdeka.xlsx
+            </span>
           </div>
-        </section>
-      </div>
+
+          <div class="filter-bar">
+            <select id="filterJenjang" aria-label="Filter Jenjang">
+              <option value="">Semua Jenjang</option>
+            </select>
+            <select id="filterKelas" aria-label="Filter Kelas/Fase">
+              <option value="">Semua Kelas/Fase</option>
+            </select>
+            <select id="filterMapel" aria-label="Filter Mata Pelajaran">
+              <option value="">Semua Mata Pelajaran</option>
+            </select>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Cari elemen, CP, atau mapel..."
+              aria-label="Cari data kurikulum"
+            />
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="db-table" aria-label="Tabel Database Kurikulum Merdeka">
+            <thead>
+              <tr>
+                <th>kurikulum</th>
+                <th>Jenjang</th>
+                <th>Kelas/Fase</th>
+                <th>Mata Pelajaran</th>
+                <th>Elemen</th>
+                <th>Sub Elemen</th>
+                <th>Capaian Pembelajaran (CP)</th>
+                <th class="col-wrap">sub-Capaian Pembelajaran (CP)-kompetensi</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <tr>
+                <td colspan="9">Memuat data dari final kurikulum merdeka.xlsx...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination-bar">
+          <div id="pageInfo">Memuat...</div>
+          <div class="page-controls">
+            <button type="button" id="prevPageBtn" class="page-btn">
+              &laquo; Sebelumnya
+            </button>
+            <span id="pageNumberText">Halaman 1</span>
+            <button type="button" id="nextPageBtn" class="page-btn">
+              Berikutnya &raquo;
+            </button>
+          </div>
+        </div>
+
+        <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
+      </section>
     </main>
+
+    <!-- Modal Tambah / Edit Item -->
+    <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="modalTitle">Tambah Item Database</h2>
+          <button type="button" id="closeModalBtn" class="modal-close" aria-label="Tutup">×</button>
+        </div>
+        <form id="kmForm">
+          <input type="hidden" id="editRowId" value="" />
+          <div class="modal-grid">
+            <div class="modal-field">
+              <label for="fKurikulum">Kurikulum</label>
+              <input id="fKurikulum" type="text" value="merdeka belajar" required />
+            </div>
+            <div class="modal-field">
+              <label for="fJenjang">Jenjang</label>
+              <input id="fJenjang" type="text" placeholder="Contoh: SD/MI" required />
+            </div>
+            <div class="modal-field">
+              <label for="fKelas">Kelas/Fase</label>
+              <input id="fKelas" type="text" placeholder="Contoh: Kelas 1A" required />
+            </div>
+            <div class="modal-field">
+              <label for="fMapel">Mata Pelajaran</label>
+              <input id="fMapel" type="text" placeholder="Contoh: Pendidikan Agama Islam..." required />
+            </div>
+            <div class="modal-field">
+              <label for="fElemen">Elemen</label>
+              <input id="fElemen" type="text" placeholder="Contoh: Al-Qur'an Hadis" required />
+            </div>
+            <div class="modal-field">
+              <label for="fSubElemen">Sub Elemen</label>
+              <input id="fSubElemen" type="text" value="-" placeholder="-" />
+            </div>
+            <div class="modal-field full">
+              <label for="fCp">Capaian Pembelajaran (CP)</label>
+              <textarea id="fCp" placeholder="Tulis Capaian Pembelajaran (CP)..." required></textarea>
+            </div>
+            <div class="modal-field full">
+              <label for="fSubCp">sub-Capaian Pembelajaran (CP)-kompetensi</label>
+              <textarea id="fSubCp" placeholder="Opsional: sub-Capaian Pembelajaran (CP)-kompetensi..."></textarea>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button type="button" id="cancelModalBtn" class="btn-secondary">Batal</button>
+            <button type="submit" id="saveModalBtn" class="btn-primary">Simpan ke Excel & Database</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
     <script>
-      const categoryNames = {
-        materi: "Elemen / Materi",
-        submateri: "Sub Elemen / Sub Materi",
-        kompetensi: "Kompetensi",
-        subkompetensi: "Sub Kompetensi",
-        level_kognitif: "Level Kognitif",
-        konteks: "Konteks",
-        jenis_soal: "Jenis Soal",
-        tipe_soal: "Tipe Soal",
-        indikator: "Indikator",
-      };
-      const list = document.getElementById("taxonomyList"),
-        status = document.getElementById("status"),
-        category = document.getElementById("category");
-      function showStatus(message, isError = false) {
-        status.textContent = message;
-        status.classList.toggle("error", isError);
+      const tableBody = document.getElementById("tableBody");
+      const pageInfo = document.getElementById("pageInfo");
+      const pageNumberText = document.getElementById("pageNumberText");
+      const prevPageBtn = document.getElementById("prevPageBtn");
+      const nextPageBtn = document.getElementById("nextPageBtn");
+      const statusMsg = document.getElementById("statusMsg");
+
+      const filterJenjang = document.getElementById("filterJenjang");
+      const filterKelas = document.getElementById("filterKelas");
+      const filterMapel = document.getElementById("filterMapel");
+      const searchInput = document.getElementById("searchInput");
+
+      const itemModal = document.getElementById("itemModal");
+      const modalTitle = document.getElementById("modalTitle");
+      const kmForm = document.getElementById("kmForm");
+      const editRowId = document.getElementById("editRowId");
+      const fKurikulum = document.getElementById("fKurikulum");
+      const fJenjang = document.getElementById("fJenjang");
+      const fKelas = document.getElementById("fKelas");
+      const fMapel = document.getElementById("fMapel");
+      const fElemen = document.getElementById("fElemen");
+      const fSubElemen = document.getElementById("fSubElemen");
+      const fCp = document.getElementById("fCp");
+      const fSubCp = document.getElementById("fSubCp");
+
+      let currentPage = 1;
+      const perPage = 50;
+      let totalPages = 1;
+      let searchTimer = null;
+
+      function setStatus(msg, isError = false) {
+        statusMsg.textContent = msg;
+        statusMsg.classList.toggle("error", isError);
       }
-      async function request(url, options = {}) {
-        const response = await fetch(url, {
+
+      async function apiJson(url, options = {}) {
+        const res = await fetch(url, {
           headers: { "Content-Type": "application/json" },
           ...options,
         });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok)
-          throw new Error(data.error || "Permintaan tidak berhasil.");
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || "Permintaan gagal.");
         return data;
       }
-      function render(data) {
-        list.replaceChildren();
-        const keys = Object.keys(categoryNames);
-        category.replaceChildren(
-          ...keys.map((key) => {
-            const option = document.createElement("option");
-            option.value = key;
-            option.textContent = categoryNames[key];
-            return option;
-          }),
-        );
-        let count = 0;
-        keys.forEach((key) => {
-          const items = data[key] || [];
-          if (!items.length) return;
-          count += items.length;
-          const group = document.createElement("div");
-          group.className = "group";
-          const heading = document.createElement("h3");
-          heading.textContent = categoryNames[key];
-          group.append(heading);
-          items.forEach((item) => {
-            const row = document.createElement("div");
-            row.className = "item";
-            const text = document.createElement("span");
-            text.textContent = item.name;
-            const remove = document.createElement("button");
-            remove.className = "delete";
-            remove.type = "button";
-            remove.textContent = "Hapus";
-            remove.setAttribute("aria-label", `Hapus ${item.name}`);
-            remove.addEventListener("click", () => removeItem(item));
-            row.append(text, remove);
-            group.append(row);
+
+      async function loadJenjangOptions() {
+        try {
+          const items = await apiJson("/api/kurikulum/jenjang");
+          filterJenjang.innerHTML = '<option value="">Semua Jenjang</option>';
+          items.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v;
+            opt.textContent = v;
+            filterJenjang.appendChild(opt);
           });
-          list.append(group);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function loadKelasOptions() {
+        const jenjang = filterJenjang.value;
+        filterKelas.innerHTML = '<option value="">Semua Kelas/Fase</option>';
+        filterMapel.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
+        if (!jenjang) return;
+        try {
+          const items = await apiJson(
+            `/api/kurikulum/kelas?jenjang=${encodeURIComponent(jenjang)}`
+          );
+          items.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v;
+            opt.textContent = v;
+            filterKelas.appendChild(opt);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function loadMapelOptions() {
+        const jenjang = filterJenjang.value;
+        const kelas = filterKelas.value;
+        filterMapel.innerHTML = '<option value="">Semua Mata Pelajaran</option>';
+        if (!jenjang || !kelas) return;
+        try {
+          const items = await apiJson(
+            `/api/kurikulum/mapel?jenjang=${encodeURIComponent(jenjang)}&kelas=${encodeURIComponent(kelas)}`
+          );
+          items.forEach((v) => {
+            const opt = document.createElement("option");
+            opt.value = v;
+            opt.textContent = v;
+            filterMapel.appendChild(opt);
+          });
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      async function loadRows(page = 1) {
+        currentPage = page;
+        const params = new URLSearchParams({
+          page: String(currentPage),
+          per_page: String(perPage),
         });
-        if (!count)
-          list.innerHTML =
-            '<div class="empty">Belum ada item. Tambahkan item melalui formulir.</div>';
-      }
-      async function load() {
+        if (filterJenjang.value) params.set("jenjang", filterJenjang.value);
+        if (filterKelas.value) params.set("kelas", filterKelas.value);
+        if (filterMapel.value) params.set("mapel", filterMapel.value);
+        if (searchInput.value.trim()) params.set("q", searchInput.value.trim());
+
         try {
-          render(await request("/api/taxonomy"));
-        } catch (error) {
-          list.textContent = error.message;
-          showStatus(error.message, true);
+          const data = await apiJson(`/api/kurikulum/rows?${params.toString()}`);
+          totalPages = data.total_pages || 1;
+          renderRows(data.rows || []);
+          const start = data.total === 0 ? 0 : (data.page - 1) * data.per_page + 1;
+          const end = Math.min(data.total, data.page * data.per_page);
+          pageInfo.textContent = `Menampilkan ${start.toLocaleString("id-ID")}–${end.toLocaleString("id-ID")} dari ${data.total.toLocaleString("id-ID")} baris`;
+          pageNumberText.textContent = `Halaman ${data.page} / ${totalPages}`;
+          prevPageBtn.disabled = data.page <= 1;
+          nextPageBtn.disabled = data.page >= totalPages;
+        } catch (err) {
+          tableBody.innerHTML = `<tr><td colspan="9">${err.message}</td></tr>`;
+          setStatus(err.message, true);
         }
       }
-      async function removeItem(item) {
-        if (!confirm(`Hapus item "${item.name}"?`)) return;
+
+      function renderRows(rows) {
+        tableBody.replaceChildren();
+        if (!rows.length) {
+          const tr = document.createElement("tr");
+          const td = document.createElement("td");
+          td.colSpan = 9;
+          td.textContent = "Tidak ada data yang cocok.";
+          tr.appendChild(td);
+          tableBody.appendChild(tr);
+          return;
+        }
+
+        rows.forEach((row) => {
+          const tr = document.createElement("tr");
+
+          const cells = [
+            { val: row.kurikulum || "merdeka belajar", cls: "" },
+            { val: row.jenjang || "", cls: "" },
+            { val: row.kelas_fase || "", cls: "" },
+            { val: row.mata_pelajaran || "", cls: "" },
+            { val: row.elemen || "", cls: "" },
+            { val: row.sub_elemen || "-", cls: "" },
+            { val: row.capaian_pembelajaran || "", cls: "" },
+            { val: row.sub_cp_kompetensi || "", cls: "text-left" },
+          ];
+
+          cells.forEach((c) => {
+            const td = document.createElement("td");
+            if (c.cls) td.className = c.cls;
+            td.textContent = c.val;
+            tr.appendChild(td);
+          });
+
+          const tdAct = document.createElement("td");
+          tdAct.className = "actions-cell";
+
+          const editBtn = document.createElement("button");
+          editBtn.type = "button";
+          editBtn.className = "row-btn";
+          editBtn.title = "Edit baris ini";
+          editBtn.innerHTML = "✎";
+          editBtn.addEventListener("click", () => openModal(row));
+
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "row-btn del";
+          delBtn.title = "Hapus baris ini";
+          delBtn.innerHTML = "🗑";
+          delBtn.addEventListener("click", () => deleteRow(row));
+
+          tdAct.append(editBtn, delBtn);
+          tr.appendChild(tdAct);
+          tableBody.appendChild(tr);
+        });
+      }
+
+      function openModal(row = null) {
+        if (row) {
+          modalTitle.textContent = "Edit Item Database";
+          editRowId.value = row.id;
+          fKurikulum.value = row.kurikulum || "merdeka belajar";
+          fJenjang.value = row.jenjang || "";
+          fKelas.value = row.kelas_fase || "";
+          fMapel.value = row.mata_pelajaran || "";
+          fElemen.value = row.elemen || "";
+          fSubElemen.value = row.sub_elemen || "-";
+          fCp.value = row.capaian_pembelajaran || "";
+          fSubCp.value = row.sub_cp_kompetensi || "";
+        } else {
+          modalTitle.textContent = "Tambah Item Database";
+          editRowId.value = "";
+          fKurikulum.value = "merdeka belajar";
+          fJenjang.value = filterJenjang.value || "";
+          fKelas.value = filterKelas.value || "";
+          fMapel.value = filterMapel.value || "";
+          fElemen.value = "";
+          fSubElemen.value = "-";
+          fCp.value = "";
+          fSubCp.value = "";
+        }
+        itemModal.classList.add("open");
+      }
+
+      function closeModal() {
+        itemModal.classList.remove("open");
+      }
+
+      async function deleteRow(row) {
+        if (!confirm(`Hapus baris "${row.mata_pelajaran} - ${row.elemen}"?`)) return;
+        setStatus("Menghapus data dan menyinkronkan Excel...");
         try {
-          await request(`/api/taxonomy/${item.id}`, { method: "DELETE" });
-          showStatus("Item berhasil dihapus.");
-          await load();
-        } catch (error) {
-          showStatus(error.message, true);
+          await apiJson(`/api/kurikulum/rows/${row.id}`, { method: "DELETE" });
+          setStatus("Baris berhasil dihapus dari database dan final kurikulum merdeka.xlsx.");
+          await loadRows(currentPage);
+        } catch (err) {
+          setStatus(err.message, true);
         }
       }
-      document
-        .getElementById("itemForm")
-        .addEventListener("submit", async (event) => {
-          event.preventDefault();
-          const name = document.getElementById("name").value.trim();
-          if (!name) return;
-          try {
-            await request("/api/taxonomy", {
-              method: "POST",
-              body: JSON.stringify({ category: category.value, name }),
+
+      kmForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const payload = {
+          kurikulum: fKurikulum.value.trim() || "merdeka belajar",
+          jenjang: fJenjang.value.trim(),
+          kelas_fase: fKelas.value.trim(),
+          mata_pelajaran: fMapel.value.trim(),
+          elemen: fElemen.value.trim(),
+          sub_elemen: fSubElemen.value.trim() || "-",
+          capaian_pembelajaran: fCp.value.trim(),
+          sub_cp_kompetensi: fSubCp.value.trim(),
+        };
+
+        const id = editRowId.value;
+        const saveBtn = document.getElementById("saveModalBtn");
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Menyimpan...";
+
+        try {
+          if (id !== "") {
+            await apiJson(`/api/kurikulum/rows/${id}`, {
+              method: "PUT",
+              body: JSON.stringify(payload),
             });
-            document.getElementById("name").value = "";
-            showStatus("Item berhasil ditambahkan.");
-            await load();
-          } catch (error) {
-            showStatus(error.message, true);
+            setStatus("Data berhasil diperbarui di database dan final kurikulum merdeka.xlsx.");
+          } else {
+            await apiJson("/api/kurikulum/rows", {
+              method: "POST",
+              body: JSON.stringify(payload),
+            });
+            setStatus("Item baru berhasil ditambahkan ke database dan final kurikulum merdeka.xlsx.");
           }
-        });
-      load();
-    </script>
+          closeModal();
+          await loadJenjangOptions();
+          await loadRows(id !== "" ? currentPage : totalPages);
+        } catch (err) {
+          setStatus(err.message, true);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Simpan ke Excel & Database";
+        }
+      });
+
+      document.getElementById("openAddLabelBtn").addEventListener("click", () => openModal(null));
+      document.getElementById("openAddIconBtn").addEventListener("click", () => openModal(null));
+      document.getElementById("closeModalBtn").addEventListener("click", closeModal);
+      document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
+      itemModal.addEventListener("click", (e) => {
+        if (e.target === itemModal) closeModal();
+      });
+
+      filterJenjang.addEventListener("change", async () => {
+        await loadKelasOptions();
+        await loadRows(1);
+      });
+      filterKelas.addEventListener("change", async () => {
+        await loadMapelOptions();
+        await loadRows(1);
+      });
+      filterMapel.addEventListener("change", () => loadRows(1));
+      searchInput.addEventListener("input", () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadRows(1), 250);
+      });
+
+      prevPageBtn.addEventListener("click", () => {
+        if (currentPage > 1) loadRows(currentPage - 1);
+      });
+      nextPageBtn.addEventListener("click", () => {
+        if (currentPage < totalPages) loadRows(currentPage + 1);
+      });
+
+      loadJenjangOptions().then(() => loadRows(1));
+
+</script>
+
     <footer class="site-footer">
       <span>PENGEN</span>
       <span>Pengembangan instrumen pembelajaran</span>
     </footer>
-  </body>
+    <a class="logout-float" href="/logout" aria-label="Keluar dari aplikasi" title="Keluar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"></path>
+        <path d="M17 16l5-4-5-4"></path>
+        <path d="M22 12H10"></path>
+      </svg>
+      Keluar
+    </a>
+</body>
 </html>

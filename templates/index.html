@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Generator Soal | PENGEN</title>
+    <title>Pengembangan Instrumen Satuan Pendidikan (PENGENTUKAN)</title>
     <style>
       :root {
         --primary: #1e3a8a;
         --primary-hover: #1d4ed8;
-        --ai-violet: #0e0a7f;
+        --ai-violet: #1d4ed8;
         --ai-violet-hover: #2563eb;
-        --ai-violet-bg: #f5f3ff;
+        --ai-violet-bg: #eff6ff;
         --success: #059669;
         --success-bg: #d1fae5;
         --warning: #d97706;
@@ -333,7 +333,7 @@
       .generate {
         background: var(--ai-violet);
         color: #fff;
-        box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25);
+        box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
         font-size: 1.4rem;
       }
 
@@ -362,7 +362,7 @@
         background: var(--ai-violet);
         border-color: var(--ai-violet);
         color: #fff;
-        box-shadow: 0 10px 22px rgba(124, 58, 237, 0.25);
+        box-shadow: 0 10px 22px rgba(29, 78, 216, 0.25);
       }
 
       #generateBtn:hover {
@@ -514,12 +514,18 @@
 
       .header-inner {
         min-height: 82px;
-        padding: 16px 0;
+        padding: 14px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 10px;
       }
 
       .brand-mark {
-        font-size: 1.65rem;
-        letter-spacing: 0.04em;
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
       }
 
       .top-nav button {
@@ -527,7 +533,7 @@
       }
 
       .page-shell {
-        margin-top: 28px;
+        margin-top: 18px;
         margin-bottom: 48px;
         padding: 0;
       }
@@ -710,7 +716,7 @@
       }
 
       .action-bar .btn-gradient {
-        background: linear-gradient(135deg, #7c3aed, #1e3a8a);
+        background: linear-gradient(135deg, #2563eb, #1e3a8a);
         color: #ffffff;
       }
 
@@ -758,7 +764,7 @@
         }
       }
 
-      /* Deep navy and AI violet visual palette. */
+      /* Deep navy and educational blue visual palette. */
       :root {
         --primary: #1e3a8a;
         --primary-hover: #1d4ed8;
@@ -803,8 +809,8 @@
       }
 
       .card-index {
-        background: #f5f3ff;
-        color: #7c3aed;
+        background: #eff6ff;
+        color: #1d4ed8;
       }
 
       .form-field > label {
@@ -824,8 +830,8 @@
       input:not([type="checkbox"]):focus,
       select:focus,
       textarea:focus {
-        border-color: #7c3aed;
-        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.14);
+        border-color: #1d4ed8;
+        box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
       }
 
       .check-cluster {
@@ -838,113 +844,715 @@
       }
 
       .check-item input[type="checkbox"] {
-        accent-color: #7c3aed;
+        accent-color: #1d4ed8;
+      }
+
+      /* ===== LAYOUT RESTRUCTURE ===== */
+
+      /* Sembunyikan card-headers (01, 02, 03) */
+      .card-header {
+        display: none !important;
+      }
+
+      /* Compact page shell & intro */
+      .page-shell {
+        width: min(1600px, calc(100% - 24px));
+        margin-top: 10px;
+        margin-bottom: 24px;
+      }
+      .page-intro {
+        margin-bottom: 8px;
+      }
+      .page-intro h1 {
+        font-size: 1.25rem;
+        margin: 0 0 2px;
+      }
+      .page-intro p {
+        margin: 0;
+        font-size: 0.82rem;
+        color: #64748b;
+      }
+
+      /* Compact card-panel */
+      .card-panel {
+        padding: 8px 14px;
+        margin-bottom: 8px;
+      }
+
+      /* Row 1: 4 kolom (Kurikulum, Jenjang, Mapel, Kelas) */
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .form-field {
+        gap: 3px;
+      }
+      .form-field > label {
+        font-size: 11.5px;
+        line-height: 1.2;
+      }
+      .form-grid select,
+      .form-grid input:not([type="checkbox"]) {
+        min-height: 30px;
+        height: 30px;
+        padding: 3px 8px;
+        font-size: 0.82rem;
+      }
+
+      /* Row 2: Taksonomi 8 blok sejajar (dengan Level Kognitif + KKO bersebelahan persis) */
+      .taxonomy-8col {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr 1.6fr 0.9fr 0.9fr 0.9fr;
+        gap: 6px;
+        align-items: end;
+      }
+      .taxonomy-8col .form-field > label {
+        font-size: 11px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .taxonomy-8col select {
+        font-size: 11.5px;
+        padding: 2px 6px;
+        min-height: 28px;
+        height: 28px;
+      }
+      .level-kko-pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+      }
+
+      /* Compact inline rows for Instrumen (Indikator, Stimulus, Pokok Soal, Opsi, Penjelasan) */
+      .instrument-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .inline-field-row {
+        display: grid;
+        grid-template-columns: 86px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+      }
+      .inline-field-row > label {
+        margin: 0;
+        color: #0f172a;
+        font-size: 0.78rem;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .inline-field-row input[type="text"],
+      .inline-field-row input:not([type="checkbox"]) {
+        min-height: 28px;
+        height: 28px;
+        padding: 3px 9px;
+        font-size: 0.82rem;
+      }
+
+      /* Stimulus row: label | input | checkboxes + jumlah kata */
+      .stimulus-inline-row {
+        display: grid;
+        grid-template-columns: 86px minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 8px;
+      }
+      .stimulus-inline-row > label {
+        margin: 0;
+        color: #0f172a;
+        font-size: 0.78rem;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .stimulus-inline-row > input[type="text"] {
+        min-height: 28px;
+        height: 28px;
+        padding: 3px 9px;
+        font-size: 0.82rem;
+      }
+      .stimulus-meta {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .stimulus-inline-row .check-cluster {
+        min-height: 28px;
+        padding: 2px 8px;
+        gap: 8px;
+        align-self: center;
+      }
+      .stimulus-inline-row .check-item {
+        font-size: 0.78rem;
+        gap: 4px;
+      }
+
+      /* Opsi inline row: label | Kunci + Pengecoh + Penjelasan */
+      .opsi-inline-row {
+        display: grid;
+        grid-template-columns: 86px minmax(0, 1fr);
+        align-items: center;
+        gap: 8px;
+      }
+      .opsi-inline-row > label {
+        margin: 0;
+        color: #0f172a;
+        font-size: 0.78rem;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .opsi-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .opsi-explanation {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1 1 260px;
+        min-width: 0;
+      }
+      .opsi-explanation label {
+        margin: 0;
+        color: #0f172a;
+        font-size: 0.78rem;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .opsi-explanation input[type="text"] {
+        flex: 1 1 auto;
+        min-width: 0;
+        min-height: 28px;
+        height: 28px;
+        padding: 3px 9px;
+        font-size: 0.82rem;
+      }
+      .opsi-group {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 2px 8px;
+        min-height: 28px;
+      }
+      .opsi-group label {
+        margin: 0;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #475569;
+        white-space: nowrap;
+      }
+      .opsi-group select {
+        width: auto;
+        min-width: 50px;
+        min-height: 24px;
+        height: 24px;
+        padding: 1px 6px;
+        font-size: 0.8rem;
+      }
+
+      /* Stepper Jumlah Kata Stimulus */
+      .word-stepper {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .stepper-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #1e3a8a;
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        padding: 0;
+        transition:
+          background 0.15s,
+          border-color 0.15s;
+      }
+      .stepper-btn:hover {
+        background: #eff6ff;
+        border-color: #2563eb;
+      }
+      .word-stepper input[type="number"] {
+        width: 64px;
+        min-height: 24px;
+        height: 24px;
+        padding: 1px 4px;
+        text-align: center;
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      /* Workspace preview area */
+      .workspace-preview {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        min-height: 460px;
+        max-height: 70vh;
+        overflow-y: scroll;
+        scrollbar-width: thin;
+        scrollbar-color: #94a3b8 #f1f5f9;
+        margin: 0 0 10px 0;
+        padding: 20px 24px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+      }
+      .workspace-preview::-webkit-scrollbar {
+        width: 10px;
+      }
+      .workspace-preview::-webkit-scrollbar-track {
+        background: #f1f5f9;
+        border-radius: 0 12px 12px 0;
+      }
+      .workspace-preview::-webkit-scrollbar-thumb {
+        background: #94a3b8;
+        border-radius: 999px;
+        border: 2px solid #f1f5f9;
+      }
+      .workspace-preview::-webkit-scrollbar-thumb:hover {
+        background: #64748b;
+      }
+      .workspace-preview .preview-placeholder {
+        color: #94a3b8;
+        font-size: 0.88rem;
+      }
+      .preview-block {
+        color: #0f172a;
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+      .preview-block p {
+        margin: 0 0 10px;
+      }
+      .preview-block ul {
+        margin: 6px 0 12px 18px;
+        padding: 0;
+      }
+      .preview-block li {
+        margin-bottom: 4px;
+      }
+      .preview-meta {
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid #e2e8f0;
+        font-size: 0.85rem;
+        color: #334155;
+      }
+
+      /* Bottom bar (Edit + input + Generate) */
+      .bottom-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 6px 10px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+      }
+      .bottom-bar .edit-btn {
+        font-size: 0.82rem;
+        font-weight: 650;
+        color: #1e3a8a;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 12px;
+        min-height: 36px;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          color 0.15s ease,
+          border-color 0.15s ease;
+      }
+      .bottom-bar .edit-btn:hover,
+      .bottom-bar .edit-btn:focus-visible {
+        background: #2563eb;
+        color: #ffffff;
+        border-color: #2563eb;
+        outline: none;
+      }
+      .bottom-bar .edit-btn.active {
+        background: #1e3a8a;
+        color: #ffffff;
+        border-color: #1e3a8a;
+      }
+      .bottom-bar .edit-btn.active:hover {
+        background: #2563eb;
+        border-color: #2563eb;
+      }
+
+      /* Inline draft editor inside previewBox */
+      .draft-editor {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .draft-editor-row {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .draft-editor-row label {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #1e3a8a;
+      }
+      .draft-editor-row textarea,
+      .draft-editor-row select {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #f8fafc;
+        color: #0f172a;
+        font-size: 0.88rem;
+        resize: vertical;
+      }
+      .draft-editor-row textarea:focus,
+      .draft-editor-row select:focus {
+        border-color: #2563eb;
+        background: #ffffff;
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+      }
+      .draft-editor-grid {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 10px;
+        align-items: start;
+      }
+      .bottom-bar input[type="text"] {
+        flex: 1;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 6px 12px;
+        font-size: 0.86rem;
+        background: #f8fafc;
+        color: #0f172a;
+        min-height: 36px;
+      }
+      .preview-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+      .btn-generate-inline {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 6px 14px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #2563eb, #1e3a8a);
+        color: #ffffff;
+        font-size: 0.86rem;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: opacity 0.15s;
+      }
+      .btn-generate-inline:hover {
+        opacity: 0.92;
+      }
+      .btn-generate-inline:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      /* Action bar di bawah bottom bar, rata kiri seperti gambar */
+      .action-bar {
+        display: flex;
+        justify-content: flex-start;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 0;
+        padding-top: 0;
+        border-top: none;
+        margin-bottom: 10px;
+      }
+      .action-bar button {
+        min-height: 38px;
+        padding: 7px 14px;
+        font-size: 0.84rem;
+      }
+
+      @media (max-width: 1280px) {
+        .taxonomy-8col {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 760px) {
+        .taxonomy-8col {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .inline-field-row,
+        .stimulus-inline-row,
+        .opsi-inline-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
       }
     </style>
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
     />
+    <link
+      href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css"
+      rel="stylesheet"
+    />
+    <style>
+      /* Penyesuaian Tom Select & field ringkas agar serasi dengan tema PENGEN */
+      .header-inner {
+        width: min(1600px, calc(100% - 24px));
+      }
+      .card-panel input:not([type="checkbox"]),
+      .card-panel select {
+        min-height: 28px;
+        height: 28px;
+        padding: 2px 8px;
+        font-size: 0.82rem;
+      }
+      .form-grid select,
+      .form-grid input:not([type="checkbox"]) {
+        min-height: 30px;
+        height: 30px;
+      }
+      .word-stepper input[type="number"],
+      .opsi-group select {
+        min-height: 24px;
+        height: 24px;
+        padding: 1px 6px;
+      }
+      .draft-editor-row select {
+        min-height: 32px;
+        height: 32px;
+        padding: 4px 8px;
+      }
+      .ts-wrapper {
+        width: 100%;
+        min-width: 0;
+      }
+      .ts-control {
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        min-height: 30px !important;
+        padding: 2px 8px !important;
+        background: #ffffff !important;
+        color: #0f172a !important;
+        font-size: 0.82rem !important;
+        line-height: 1.2 !important;
+        box-shadow: none !important;
+        display: flex;
+        align-items: center;
+      }
+      .taxonomy-8col .ts-control {
+        min-height: 28px !important;
+        padding: 2px 7px !important;
+        font-size: 11.5px !important;
+        line-height: 1.2 !important;
+      }
+      .ts-control > input {
+        min-height: 20px !important;
+        height: 20px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .ts-wrapper.focus .ts-control {
+        border-color: #1d4ed8 !important;
+        box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14) !important;
+      }
+      .ts-dropdown {
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 8px !important;
+        box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12) !important;
+        font-size: 0.82rem !important;
+        z-index: 9999 !important;
+      }
+      .ts-dropdown .option {
+        padding: 5px 10px !important;
+      }
+      .ts-dropdown .option.active {
+        background: #eff6ff !important;
+        color: #1e3a8a !important;
+        font-weight: 600;
+      }
+
+      .logout-float {
+        position: fixed;
+        left: 16px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        z-index: 10000;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 10px 14px;
+        border: 1px solid #991b1b;
+        border-radius: 8px;
+        background: #b91c1c;
+        color: #fff;
+        font-size: 0.9rem;
+        font-weight: 700;
+        text-decoration: none;
+        box-shadow: 0 6px 18px rgba(127, 29, 29, 0.32);
+      }
+
+      .logout-float:hover {
+        background: #991b1b;
+      }
+
+      .logout-float:focus-visible {
+        outline: 3px solid #1e3a8a;
+        outline-offset: 3px;
+      }
+
+      .logout-float svg {
+        width: 18px;
+        height: 18px;
+        flex: none;
+      }
+
+</style>
   </head>
   <body>
     <header class="app-header">
       <div class="header-inner">
         <div class="brand-wrap">
-          <div class="brand-mark">PENGEN</div>
-          <span class="brand-caption">AI-Powered v1.0</span>
+          <div class="brand-mark">
+            Pengembangan Instrumen Satuan Pendidikan (PENGEN TUKAN)
+          </div>
         </div>
         <nav class="top-nav" aria-label="Menu utama">
           <button id="homeBtn" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>Beranda
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="vertical-align: -2px; margin-right: 4px"
+            >
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+              <polyline points="9 22 9 12 15 12 15 22"></polyline></svg
+            >Beranda
           </button>
+          {% if session.get('role') == 'admin' %}
           <button id="databaseBtn" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>Database
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="vertical-align: -2px; margin-right: 4px"
+            >
+              <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+              <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+              <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg
+            >Database
           </button>
+          {% endif %}
           <button id="bankBtn" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10"></path><path d="M6 10h10"></path></svg>Bank Soal
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="vertical-align: -2px; margin-right: 4px"
+            >
+              <path
+                d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"
+              ></path>
+              <path d="M6 6h10"></path>
+              <path d="M6 10h10"></path></svg
+            >Bank Soal
           </button>
+          {% if session.get('role') == 'admin' %}
           <button id="settingsBtn" type="button">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>Pengaturan
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="vertical-align: -2px; margin-right: 4px"
+            >
+              <path
+                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+              ></path>
+              <circle cx="12" cy="12" r="3"></circle></svg
+            >Pengaturan
           </button>
-          <button
-            id="adminBtn"
-            type="button"
-            aria-controls="manager"
-            aria-expanded="false"
-            style="display: none;"
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>Admin ▾
-          </button>
+          {% endif %}
         </nav>
       </div>
     </header>
 
     <main class="page-shell">
-      <div class="page-intro">
-        <h1>Generator soal</h1>
-        <p>
-          Atur referensi pembelajaran, lalu susun draf butir untuk ditinjau
-          sebelum disimpan.
-        </p>
-      </div>
       <section class="card-panel">
         <div class="card-header">
           <span class="card-index">01</span>
-          <h2>Parameter Referensi &amp; Kurikulum</h2>
+          <h2>Parameter Referensi Kurikulum</h2>
         </div>
         <div class="form-grid">
-          <div class="form-field">
-            <label for="jenjang">Jenjang</label
-            ><select id="jenjang">
-              <option value="">Pilih Jenjang</option>
-              <option>PAUD</option>
-              <option>SD/MI</option>
-              <option>SMP/MTs</option>
-              <option>SMA/MA</option>
-              <option>SMK/MAK</option>
-              <option>Perguruan Tinggi</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="mata_pelajaran">Mata Pelajaran</label
-            ><select id="mata_pelajaran">
-              <option value="">Pilih Mata Pelajaran</option>
-              <option>Bahasa Indonesia</option>
-              <option>Bahasa Inggris</option>
-              <option>Matematika</option>
-              <option>IPA</option>
-              <option>IPS</option>
-              <option>Pendidikan Pancasila</option>
-              <option>Informatika</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="kelas">Kelas</label
-            ><select id="kelas">
-              <option value="">Pilih Kelas</option>
-              <option>Kelas 1</option>
-              <option>Kelas 2</option>
-              <option>Kelas 3</option>
-              <option>Kelas 4</option>
-              <option>Kelas 5</option>
-              <option>Kelas 6</option>
-              <option>Kelas 7</option>
-              <option>Kelas 8</option>
-              <option>Kelas 9</option>
-              <option>Kelas 10</option>
-              <option>Kelas 11</option>
-              <option>Kelas 12</option>
-            </select>
-          </div>
           <div class="form-field">
             <label for="kurikulum">Kurikulum</label
             ><select id="kurikulum">
               <option value="">Pilih Kurikulum</option>
-              <option>Kurikulum Merdeka</option>
-              <option>Kurikulum 2013</option>
-              <option>Kurikulum Darurat</option>
-              <option>Kurikulum Satuan Pendidikan</option>
-              <option>Lainnya</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="jenjang">Jenjang</label
+            ><select id="jenjang" disabled>
+              <option value="">Pilih Kurikulum dahulu</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="kelas">Kelas</label
+            ><select id="kelas" disabled>
+              <option value="">Pilih Jenjang dahulu</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="mata_pelajaran">Mata Pelajaran</label
+            ><select id="mata_pelajaran" disabled>
+              <option value="">Pilih Kelas dahulu</option>
             </select>
           </div>
         </div>
@@ -953,9 +1561,9 @@
       <section class="card-panel">
         <div class="card-header">
           <span class="card-index">02</span>
-          <h2>Taksonomi &amp; Kompetensi</h2>
+          <h2>Taksonomi Kompetensi</h2>
         </div>
-        <div class="form-grid">
+        <div class="taxonomy-8col">
           <div class="form-field">
             <label for="materi">Elemen / Materi</label
             ><select id="materi"></select>
@@ -973,8 +1581,11 @@
             ><select id="subkompetensi"></select>
           </div>
           <div class="form-field">
-            <label for="level_kognitif">Level Kognitif</label
-            ><select id="level_kognitif"></select>
+            <label for="level_kognitif">Level Kognitif & KKO</label>
+            <div class="level-kko-pair">
+              <select id="level_kognitif" aria-label="Level Kognitif"></select>
+              <select id="kko" aria-label="KKO"></select>
+            </div>
           </div>
           <div class="form-field">
             <label for="konteks">Konteks</label
@@ -984,142 +1595,205 @@
             <label for="jenis_soal">Jenis Soal</label
             ><select id="jenis_soal"></select>
           </div>
-          <div class="form-field">
-            <label for="tipe_soal">Tipe Soal</label
-            ><select id="tipe_soal"></select>
-          </div>
         </div>
       </section>
 
       <section class="card-panel">
         <div class="card-header">
           <span class="card-index">03</span>
-          <h2>Instrumen &amp; Stimulus Soal</h2>
+          <h2>Instrumen Stimulus Soal</h2>
         </div>
         <div class="instrument-stack">
-          <div class="form-field field-full">
-            <label for="indikator">Indikator</label
-            ><input id="indikator" aria-label="Indikator" />
-          </div>
-
-          <div class="stimulus-row field-full">
-            <div class="form-field">
-              <label for="stimulus">Stimulus</label>
-              <input id="stimulus" aria-label="Stimulus" />
+          <div class="stimulus-inline-row">
+            <label for="stimulus">Stimulus</label>
+            <input id="stimulus" type="text" aria-label="Stimulus" />
+            <div class="stimulus-meta">
+              <div class="check-cluster">
+                <label class="check-item"
+                  ><input type="checkbox" id="hasImage" /> Gambar</label
+                >
+                <label class="check-item"
+                  ><input type="checkbox" id="hasTable" /> Tabel</label
+                >
+                <label class="check-item"
+                  ><input type="checkbox" id="hasGraph" /> Grafik</label
+                >
+              </div>
+              <div class="opsi-group">
+                <label for="jumlah_kata">Jumlah Kata Stimulus</label>
+                <div class="word-stepper">
+                  <button
+                    type="button"
+                    id="wordMinus"
+                    class="stepper-btn"
+                    aria-label="Kurangi jumlah kata stimulus"
+                  >
+                    −
+                  </button>
+                  <input
+                    id="jumlah_kata"
+                    type="number"
+                    min="1"
+                    max="5000"
+                    step="10"
+                    value="200"
+                    aria-label="Jumlah Kata Stimulus"
+                  />
+                  <button
+                    type="button"
+                    id="wordPlus"
+                    class="stepper-btn"
+                    aria-label="Tambah jumlah kata stimulus"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
             </div>
-            <div class="check-cluster">
-              <label class="check-item"
-                ><input type="checkbox" id="hasImage" /> Gambar</label
-              >
-              <label class="check-item"
-                ><input type="checkbox" id="hasTable" /> Tabel</label
-              >
-              <label class="check-item"
-                ><input type="checkbox" id="hasGraph" /> Grafik</label
-              >
-            </div>
           </div>
 
-          <div class="form-field field-full" style="display: none;">
-            <label for="jumlah_kata">Jumlah Kata Stimulus</label>
-            <input
-              id="jumlah_kata"
-              type="number"
-              min="1"
-              max="5000"
-              step="1"
-              value="200"
-              aria-label="Jumlah Kata Stimulus"
-            />
-          </div>
-
-          <div class="form-field field-full">
+          <div class="inline-field-row">
             <label for="pokok_soal">Pokok Soal</label>
-            <textarea id="pokok_soal" aria-label="Pokok Soal"></textarea>
+            <input id="pokok_soal" type="text" aria-label="Pokok Soal" />
           </div>
 
-          <div class="field-full">
-            <div class="form-field">
-              <label for="options">Opsi</label>
-              <textarea id="options" aria-label="Opsi" rows="3"></textarea>
+          <div class="opsi-inline-row">
+            <label>Opsi</label>
+            <div class="opsi-controls">
+              <div class="opsi-group">
+                <label for="answer">Kunci</label>
+                <select id="answer" aria-label="Jawaban benar">
+                  <option>A</option>
+                  <option>B</option>
+                  <option>C</option>
+                  <option>D</option>
+                </select>
+              </div>
+              <div class="opsi-group">
+                <label for="distractors">Pengecoh</label>
+                <select id="distractors" aria-label="Pengecoh">
+                  <option>1</option>
+                  <option>2</option>
+                  <option selected>3</option>
+                  <option>4</option>
+                </select>
+              </div>
+              <div class="opsi-explanation">
+                <label for="explanation">Penjelasan</label>
+                <input id="explanation" type="text" aria-label="Penjelasan" />
+              </div>
             </div>
           </div>
 
-          <div class="options-wrap field-full">
-            <div class="form-field">
-              <label for="distractors">Pengecoh</label>
-              <select id="distractors" aria-label="Pengecoh">
-                <option>1</option>
-                <option>2</option>
-                <option selected>3</option>
-                <option>4</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="answer">Kunci</label>
-              <select id="answer" aria-label="Jawaban benar">
-                <option>A</option>
-                <option>B</option>
-                <option>C</option>
-                <option>D</option>
-              </select>
-            </div>
-            <div class="form-field">
-              <label for="explanation">Penjelasan</label>
-              <input id="explanation" aria-label="Penjelasan" />
-            </div>
+          <div class="inline-field-row">
+            <label for="indikator">Indikator</label>
+            <input id="indikator" type="text" aria-label="Indikator" />
           </div>
-        </div>
 
-        <div class="action-bar">
-          <button id="saveBtn" class="btn-primary" type="button">
-            Simpan Soal
-          </button>
-          <button id="generateBtn" class="btn-gradient" type="button">
-            Generate / AI Action
-          </button>
-          <button id="exportBtn" class="btn-secondary" type="button">
-            Ekspor JSON
-          </button>
-          <button id="exportDocBtn" class="btn-secondary" type="button">
-            Ekspor DOCX
-          </button>
+          <textarea
+            id="options"
+            aria-label="Opsi"
+            style="display: none"
+          ></textarea>
         </div>
       </section>
 
-      <div id="status" class="status" role="status" aria-live="polite">
-        Memuat pilihan...
+      <div class="preview-toolbar">
+        <div
+          id="status"
+          class="status"
+          role="status"
+          aria-live="polite"
+          style="display: none"
+        ></div>
+        <button id="generateBtn" class="btn-generate-inline" type="button">
+          <span>Generate</span>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 19V5"></path>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
       </div>
 
       <section
-        id="manager"
-        class="managerbox hidden"
-        aria-labelledby="manager-title"
+        class="workspace-preview"
+        id="previewBox"
+        aria-label="Pratinjau draf soal"
       >
-        <h2 id="manager-title">Kelola database pilihan</h2>
-        <div class="row">
-          <div class="form-field">
-            <label for="newCategory">Kategori</label
-            ><select id="newCategory"></select>
-          </div>
-          <div class="form-field">
-            <label for="newName">Nama item baru</label
-            ><input id="newName" placeholder="Contoh: Pecahan" />
-          </div>
+        <div id="previewContent" class="preview-placeholder">
+          Draf soal yang dihasilkan akan ditampilkan di sini...
         </div>
-        <div class="toolbar">
-          <button id="addTaxonomy" type="button">Tambah item</button>
-          <button id="refreshTaxonomy" type="button">Muat ulang</button>
-          <button id="closeManager" type="button">Tutup</button>
-        </div>
-        <div id="taxonomyList" class="muted">Memuat daftar pilihan...</div>
       </section>
+
+      <div class="bottom-bar">
+        <button
+          id="editDraftBtn"
+          class="edit-btn"
+          type="button"
+          aria-pressed="false"
+          title="Edit langsung draf soal"
+        >
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 20h9"></path>
+            <path
+              d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"
+            ></path>
+          </svg>
+          <span>Edit</span>
+        </button>
+        <input
+          id="promptNotes"
+          type="text"
+          placeholder="Catatan tambahan atau instruksi revisi untuk AI..."
+          aria-label="Catatan tambahan"
+        />
+      </div>
+
+      <div class="action-bar">
+        <button id="saveBtn" class="btn-primary" type="button">
+          Simpan Soal
+        </button>
+        <button id="exportBtn" class="btn-secondary" type="button">
+          Ekspor JSON
+        </button>
+        <button id="exportDocBtn" class="btn-secondary" type="button">
+          Ekspor DOCX
+        </button>
+      </div>
 
       <section id="bankSection" class="managerbox hidden">
         <h2>Bank Soal</h2>
         <div id="questionList" class="muted">Memuat soal...</div>
       </section>
     </main>
+
+    <footer class="site-footer">
+      <span>PENGEN</span>
+      <span>Pengembangan instrumen pembelajaran</span>
+    </footer>
+
+    <!-- Library Tom Select diletakkan sebelum script utama -->
+    <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
+
     <script>
       const categories = {
         materi: "Elemen / Materi",
@@ -1129,28 +1803,85 @@
         level_kognitif: "Level Kognitif",
         konteks: "Konteks",
         jenis_soal: "Jenis Soal",
-        tipe_soal: "Tipe Soal",
         indikator: "Indikator",
       };
       let taxonomy = {};
       let currentCpRows = [];
+      let dbKurikulumSet = new Set();
+      let classOptionsByJenjang = {};
       const $ = (id) => document.getElementById(id);
 
-      const schoolOptions = Object.fromEntries(
-        ["jenjang", "mata_pelajaran", "kelas"].map((id) => [
-          id,
-          [...$(id).options].slice(1).map((option) => option.value),
-        ]),
-      );
-      const classRanges = {
-        "SD/MI": [1, 6],
-        "SMP/MTs": [7, 9],
-        "SMA/MA": [10, 12],
-        "SMK/MAK": [10, 12],
-      };
+      // Daftar ID dropdown yang akan diberi fitur pencarian (search bar)
+      const searchableIds = new Set([
+        "jenjang",
+        "mata_pelajaran",
+        "kelas",
+        "kurikulum",
+        "materi",
+        "submateri",
+        "kompetensi",
+        "subkompetensi",
+        "level_kognitif",
+        "kko",
+        "konteks",
+        "jenis_soal",
+      ]);
+
+      // Helper untuk memasang/menyegarkan Tom Select pada dropdown tertentu
+      function syncSearchableSelect(id) {
+        if (!searchableIds.has(id) || typeof TomSelect === "undefined") return;
+        const el = $(id);
+        if (!el) return;
+
+        if (el.tomselect) {
+          el.tomselect.sync();
+          if (el.disabled) {
+            el.tomselect.disable();
+          } else {
+            el.tomselect.enable();
+          }
+          return;
+        }
+
+        const placeholderText =
+          el.options[0]?.textContent || "Ketik kata kunci...";
+
+        new TomSelect(el, {
+          create: false,
+          allowEmptyOption: true,
+          placeholder: placeholderText,
+          maxOptions: 500,
+          render: {
+            no_results: function (data, escape) {
+              return (
+                '<div class="no-results" style="padding:8px 12px;color:#64748b;">Tidak ada hasil untuk "' +
+                escape(data.input) +
+                '"</div>'
+              );
+            },
+          },
+        });
+      }
+
+      // Helper untuk mengubah nilai dropdown sekaligus memperbarui tampilan Tom Select
+      function setSelectValue(id, val) {
+        const el = $(id);
+        if (!el) return;
+        el.value = val;
+        if (el.tomselect) {
+          el.tomselect.setValue(val, true);
+        }
+      }
 
       function status(s) {
-        $("status").textContent = s;
+        const el = $("status");
+        if (!s || s === "Pilihan siap digunakan" || s === "Memuat pilihan...") {
+          el.textContent = "";
+          el.style.display = "none";
+          return;
+        }
+        el.textContent = s;
+        el.style.display = "inline-flex";
       }
       async function api(url, options = {}) {
         const r = await fetch(url, {
@@ -1162,13 +1893,78 @@
         return data;
       }
 
-      function isKurikulumMerdeka() {
-        return $("kurikulum").value === "Kurikulum Merdeka";
+      async function preloadClassOptions(kurikulum, jenjangList) {
+        const options = {};
+        await Promise.all(
+          jenjangList.map(async (jenjang) => {
+            options[jenjang] = await api(
+              `/api/kurikulum/kelas?kurikulum=${encodeURIComponent(kurikulum)}&jenjang=${encodeURIComponent(jenjang)}`,
+            );
+          }),
+        );
+        classOptionsByJenjang = options;
       }
 
-      function fillSelect(id, items, placeholder = "Pilih...") {
-        const el = $(id),
-          old = el.value;
+      function isKurikulumMerdeka() {
+        return dbKurikulumSet.has($("kurikulum").value);
+      }
+
+      async function initKurikulumOptions() {
+        try {
+          const list = await api("/api/kurikulum/list");
+          if (!Array.isArray(list)) {
+            throw new Error("Respons daftar kurikulum tidak valid.");
+          }
+          dbKurikulumSet = new Set(list);
+          $("kurikulum").disabled = list.length === 0;
+          fillSchoolSelect("kurikulum", list, "Pilih Kurikulum", list[0] || "");
+          fillSchoolSelect(
+            "jenjang",
+            [],
+            list.length ? "Memuat Jenjang..." : "Kurikulum tidak tersedia",
+          );
+          $("jenjang").disabled = true;
+          $("kelas").disabled = true;
+          fillSchoolSelect("kelas", [], "Pilih Jenjang dahulu");
+          $("mata_pelajaran").disabled = true;
+          fillSchoolSelect("mata_pelajaran", [], "Pilih Kelas dahulu");
+
+          if (!list.length) {
+            $("kurikulum").disabled = true;
+            status("Tidak ada data kurikulum pada Excel.");
+            return;
+          }
+
+          $("kurikulum").disabled = false;
+          const jenjangList = await api(
+            `/api/kurikulum/jenjang?kurikulum=${encodeURIComponent(list[0])}`,
+          );
+          await preloadClassOptions(list[0], jenjangList);
+          $("jenjang").disabled = jenjangList.length === 0;
+          fillSchoolSelect("jenjang", jenjangList, "Pilih Jenjang");
+          if (jenjangList.length === 0) {
+            status("Tidak ada jenjang untuk kurikulum pada Excel.");
+          }
+        } catch (e) {
+          console.error("Gagal memuat daftar kurikulum:", e);
+          $("kurikulum").disabled = true;
+          $("jenjang").disabled = true;
+          $("kelas").disabled = true;
+          $("mata_pelajaran").disabled = true;
+          status(`Gagal memuat kurikulum: ${e.message}`);
+        }
+      }
+
+      function fillSelect(
+        id,
+        items,
+        placeholder = "Pilih...",
+        preserveSelection = true,
+      ) {
+        const el = $(id);
+        const wasFocused = el.tomselect?.isFocused || false;
+        if (el.tomselect) el.tomselect.destroy();
+        const old = preserveSelection ? el.value : "";
         el.innerHTML = "";
         const p = document.createElement("option");
         p.value = "";
@@ -1181,122 +1977,154 @@
           if (x.id) o.dataset.id = x.id;
           el.append(o);
         });
-        if ([...el.options].some((o) => o.value === old)) el.value = old;
+        if ([...el.options].some((o) => o.value === old)) {
+          el.value = old;
+        }
+        syncSearchableSelect(id);
+        if (el.tomselect) {
+          el.tomselect.setValue(el.value, true);
+          if (wasFocused) el.tomselect.focus();
+        }
+      }
+
+      function fillDependentSelect(id, items, placeholder) {
+        const el = $(id);
+        el.disabled = items.length === 0;
+        fillSelect(id, items, placeholder, false);
       }
 
       function fillSchoolSelect(id, items, placeholder, selected = "") {
         const el = $(id);
+        const wasFocused = el.tomselect?.isFocused || false;
+        const isDisabled = el.disabled;
+        if (el.tomselect) el.tomselect.destroy();
+        el.disabled = isDisabled;
+
         el.replaceChildren(
           new Option(placeholder, ""),
           ...items.map((value) => new Option(value, value)),
         );
-        if (items.includes(selected)) el.value = selected;
+        el.value = items.includes(selected) ? selected : "";
+        syncSearchableSelect(id);
+        if (el.tomselect) {
+          el.tomselect.setValue(el.value, true);
+          if (wasFocused) el.tomselect.focus();
+        }
       }
 
       async function updateClassOptions(resetSelection = false) {
         const jenjang = $("jenjang").value;
         const selected = resetSelection ? "" : $("kelas").value;
 
-        if (isKurikulumMerdeka() && jenjang) {
-          try {
-            const classes = await api(
-              `/api/kurikulum/kelas?jenjang=${encodeURIComponent(jenjang)}`,
-            );
-            fillSchoolSelect(
-              "kelas",
-              classes,
-              classes.length ? "Pilih Kelas / Fase" : "Kelas tidak tersedia",
-              selected,
-            );
-            $("kelas").disabled = classes.length === 0;
-            return;
-          } catch (e) {
-            status(e.message);
-          }
+        currentCpRows = [];
+        clearCurriculumOptions();
+        $("kelas").disabled = true;
+        $("mata_pelajaran").disabled = true;
+        fillSchoolSelect("mata_pelajaran", [], "Pilih Kelas dahulu");
+        if (!isKurikulumMerdeka() || !jenjang) {
+          fillSchoolSelect("kelas", [], "Pilih Jenjang dahulu");
+          return;
         }
 
-        const range = classRanges[jenjang];
-        const options = range
-          ? schoolOptions.kelas.filter((value) => {
-              const number = Number(value.match(/\d+/)?.[0]);
-              return number >= range[0] && number <= range[1];
-            })
-          : [];
+        const classes = classOptionsByJenjang[jenjang];
+        if (!classes) {
+          fillSchoolSelect("kelas", [], "Kelas/Fase tidak tersedia");
+          status("Daftar kelas untuk jenjang ini belum siap.");
+          return;
+        }
+        $("kelas").disabled = classes.length === 0;
         fillSchoolSelect(
           "kelas",
-          options,
-          jenjang
-            ? "Kelas tidak tersedia untuk jenjang ini"
-            : "Pilih Jenjang dahulu",
+          classes,
+          classes.length ? "Pilih Kelas / Fase" : "Kelas tidak tersedia",
           selected,
         );
-        $("kelas").disabled = options.length === 0;
       }
 
       async function updateMapelOptions(resetSelection = false) {
+        const kurikulum = $("kurikulum").value;
         const jenjang = $("jenjang").value;
         const kelas = $("kelas").value;
         const selected = resetSelection ? "" : $("mata_pelajaran").value;
 
-        if (isKurikulumMerdeka() && jenjang && kelas) {
-          try {
-            const mapels = await api(
-              `/api/kurikulum/mapel?jenjang=${encodeURIComponent(jenjang)}&kelas=${encodeURIComponent(kelas)}`,
-            );
-            fillSchoolSelect(
-              "mata_pelajaran",
-              mapels,
-              mapels.length ? "Pilih Mata Pelajaran" : "Mapel tidak tersedia",
-              selected,
-            );
-            return;
-          } catch (e) {
-            status(e.message);
-          }
-        }
-        fillSchoolSelect(
-          "mata_pelajaran",
-          schoolOptions.mata_pelajaran,
-          "Pilih Mata Pelajaran",
-          selected,
-        );
-      }
-
-      async function syncKurikulumCp() {
-        const jenjang = $("jenjang").value;
-        const kelas = $("kelas").value;
-        const mapel = $("mata_pelajaran").value;
-
-        if (!isKurikulumMerdeka() || !jenjang || !kelas || !mapel) {
-          currentCpRows = [];
-          refreshSecondRowOptions();
+        currentCpRows = [];
+        clearCurriculumOptions();
+        $("mata_pelajaran").disabled = true;
+        fillSchoolSelect("mata_pelajaran", [], "Memuat Mata Pelajaran...");
+        if (!isKurikulumMerdeka() || !jenjang || !kelas) {
+          fillSchoolSelect("mata_pelajaran", [], "Pilih Kelas dahulu");
           return;
         }
 
         try {
-          status("Memuat Elemen & CP Kurikulum Merdeka...");
-          currentCpRows = await api(
-            `/api/kurikulum/cp?jenjang=${encodeURIComponent(jenjang)}&kelas=${encodeURIComponent(kelas)}&mapel=${encodeURIComponent(mapel)}`,
+          const mapels = await api(
+            `/api/kurikulum/mapel?kurikulum=${encodeURIComponent(kurikulum)}&jenjang=${encodeURIComponent(jenjang)}&kelas=${encodeURIComponent(kelas)}`,
           );
+          $("mata_pelajaran").disabled = mapels.length === 0;
+          fillSchoolSelect(
+            "mata_pelajaran",
+            mapels,
+            mapels.length ? "Pilih Mata Pelajaran" : "Mapel tidak tersedia",
+            selected,
+          );
+        } catch (e) {
+          fillSchoolSelect("mata_pelajaran", [], "Gagal memuat Mata Pelajaran");
+          status(e.message);
+        }
+      }
+
+      async function syncKurikulumCp() {
+        const kurikulum = $("kurikulum").value;
+        const jenjang = $("jenjang").value;
+        const kelas = $("kelas").value;
+        const mapel = $("mata_pelajaran").value;
+        const isCurrentSelection = () =>
+          kurikulum === $("kurikulum").value &&
+          jenjang === $("jenjang").value &&
+          kelas === $("kelas").value &&
+          mapel === $("mata_pelajaran").value;
+
+        currentCpRows = [];
+        clearCurriculumOptions();
+        if (!isKurikulumMerdeka()) {
+          refreshSecondRowOptions();
+          return;
+        }
+        if (!jenjang) {
+          return;
+        }
+
+        try {
+          status("Memuat Elemen & CP dari database...");
+          const params = new URLSearchParams({ kurikulum, jenjang });
+          if (kelas) params.set("kelas", kelas);
+          if (mapel) params.set("mapel", mapel);
+          const rows = await api(`/api/kurikulum/cp?${params}`);
+          if (!isCurrentSelection()) return;
+          currentCpRows = rows;
 
           const elemenUnik = [
             ...new Set(currentCpRows.map((r) => r.elemen).filter(Boolean)),
           ];
-          fillSelect(
+          fillDependentSelect(
             "materi",
             elemenUnik.map((e) => ({ name: e })),
-            "Pilih Elemen / Materi",
+            elemenUnik.length ? "Pilih Elemen / Materi" : "Materi tidak tersedia",
           );
 
-          // Otomatis pilih elemen pertama jika hanya ada 1, atau isi CP
           if (elemenUnik.length === 1) {
-            $("materi").value = elemenUnik[0];
+            setSelectValue("materi", elemenUnik[0]);
             onElemenChange();
           } else {
-            fillSelect("submateri", [], "Pilih Elemen terlebih dahulu");
+            fillDependentSelect("submateri", [], "Pilih Elemen terlebih dahulu");
+            fillDependentSelect("kompetensi", [], "Pilih Sub Elemen terlebih dahulu");
+            fillDependentSelect("subkompetensi", [], "Pilih CP terlebih dahulu");
           }
           status(`Ditemukan ${currentCpRows.length} Capaian Pembelajaran`);
         } catch (e) {
+          if (!isCurrentSelection()) return;
+          currentCpRows = [];
+          clearCurriculumOptions();
           status(e.message);
         }
       }
@@ -1304,6 +2132,13 @@
       function onElemenChange() {
         if (!isKurikulumMerdeka() || !currentCpRows.length) return;
         const selectedElemen = $("materi").value;
+        if (!selectedElemen) {
+          fillDependentSelect("submateri", [], "Pilih Elemen terlebih dahulu");
+          fillDependentSelect("kompetensi", [], "Pilih Sub Elemen terlebih dahulu");
+          fillDependentSelect("subkompetensi", [], "Pilih CP terlebih dahulu");
+          $("indikator").value = "";
+          return;
+        }
         const filtered = currentCpRows.filter(
           (r) => r.elemen === selectedElemen,
         );
@@ -1314,78 +2149,162 @@
           ),
         ];
         if (subElemenUnik.length > 0) {
-          fillSelect(
+          fillDependentSelect(
             "submateri",
             subElemenUnik.map((s) => ({ name: s })),
             "Pilih Sub Elemen",
           );
-          if (subElemenUnik.length === 1)
-            $("submateri").value = subElemenUnik[0];
+          if (subElemenUnik.length === 1) {
+            setSelectValue("submateri", subElemenUnik[0]);
+          }
         } else {
-          fillSelect("submateri", [{ name: "-" }], "Tidak ada Sub Elemen");
-          $("submateri").value = "-";
+          fillDependentSelect("submateri", [{ name: "-" }], "Tidak ada Sub Elemen");
+          setSelectValue("submateri", "-");
         }
-
-        // Masukkan Capaian Pembelajaran (CP) ke kolom Indikator
-        const cpList = filtered
-          .map((r) => r.capaian_pembelajaran)
-          .filter(Boolean);
-        if (cpList.length > 0) {
-          $("indikator").value = cpList[0];
-        }
+        onSubElemenChange();
       }
 
       function onSubElemenChange() {
         if (!isKurikulumMerdeka() || !currentCpRows.length) return;
         const selectedElemen = $("materi").value;
         const selectedSub = $("submateri").value;
-        const match = currentCpRows.find(
+        if (!selectedElemen || !selectedSub) {
+          fillDependentSelect("kompetensi", [], "Pilih Sub Elemen terlebih dahulu");
+          fillDependentSelect("subkompetensi", [], "Pilih CP terlebih dahulu");
+          $("indikator").value = "";
+          return;
+        }
+        const matches = currentCpRows.filter(
           (r) =>
             r.elemen === selectedElemen &&
-            (r.sub_elemen === selectedSub || selectedSub === "-"),
+            (!selectedSub || r.sub_elemen === selectedSub || selectedSub === "-"),
         );
-        if (match && match.capaian_pembelajaran) {
-          $("indikator").value = match.capaian_pembelajaran;
+
+        const cpUnik = [
+          ...new Set(matches.map((r) => r.capaian_pembelajaran).filter(Boolean)),
+        ];
+        if (cpUnik.length > 0) {
+          fillDependentSelect(
+            "kompetensi",
+            cpUnik.map((cp) => ({ name: cp })),
+            "Pilih Capaian Pembelajaran (CP)",
+          );
+          if (cpUnik.length === 1) {
+            setSelectValue("kompetensi", cpUnik[0]);
+          }
+        } else {
+          fillDependentSelect(
+            "kompetensi",
+            [],
+            "Capaian Pembelajaran tidak tersedia",
+          );
+          fillDependentSelect("subkompetensi", [], "Pilih CP terlebih dahulu");
+          $("indikator").value = "";
+          return;
+        }
+        onKompetensiChange();
+      }
+
+      function onKompetensiChange() {
+        if (!isKurikulumMerdeka() || !currentCpRows.length) return;
+        const selectedElemen = $("materi").value;
+        const selectedSub = $("submateri").value;
+        const selectedCp = $("kompetensi").value;
+        if (!selectedElemen || !selectedCp) {
+          fillDependentSelect(
+            "subkompetensi",
+            [],
+            selectedElemen ? "Pilih CP terlebih dahulu" : "Pilih Elemen terlebih dahulu",
+          );
+          $("indikator").value = "";
+          return;
+        }
+        const matches = currentCpRows.filter(
+          (r) =>
+            r.elemen === selectedElemen &&
+            (!selectedSub || r.sub_elemen === selectedSub || selectedSub === "-") &&
+            (!selectedCp || r.capaian_pembelajaran === selectedCp),
+        );
+
+        const subCpUnik = [
+          ...new Set(matches.map((r) => r.sub_cp_kompetensi).filter(Boolean)),
+        ];
+        if (subCpUnik.length > 0) {
+          fillDependentSelect(
+            "subkompetensi",
+            subCpUnik.map((s) => ({ name: s })),
+            "Pilih Sub-CP / Kompetensi",
+          );
+          if (subCpUnik.length === 1) {
+            setSelectValue("subkompetensi", subCpUnik[0]);
+          }
+        } else {
+          fillDependentSelect(
+            "subkompetensi",
+            [],
+            "Sub-CP / Kompetensi tidak tersedia",
+          );
+        }
+
+        const firstMatch = matches[0];
+        if (firstMatch) {
+          $("indikator").value =
+            firstMatch.sub_cp_kompetensi || firstMatch.capaian_pembelajaran || "";
         }
       }
 
       function filterKkoByLevel() {
-        const selectedLevel = $("level_kognitif").value; // misal "C4 - Menganalisis"
-        const allKko = taxonomy["subkompetensi"] || [];
+        const selectedLevel = $("level_kognitif").value;
         const codeMatch = selectedLevel.match(/^(C[1-6])\b/i);
-        if (codeMatch) {
-          const code = codeMatch[1].toUpperCase();
-          const filtered = allKko.filter(
-            (item) =>
-              item.name.includes(`(${code})`) || !/\(C[1-6]\)/.test(item.name),
-          );
+        loadKkoDropdown(codeMatch ? codeMatch[1].toUpperCase() : "");
+      }
+
+      async function loadKkoDropdown(levelCode = "") {
+        try {
+          const url = levelCode
+            ? `/api/kurikulum/kko?level=${encodeURIComponent(levelCode)}`
+            : "/api/kurikulum/kko";
+          const rows = await api(url);
+          const items = rows.map((r) => ({ name: r.kko }));
           fillSelect(
-            "subkompetensi",
-            filtered.length ? filtered : allKko,
-            `Pilih KKO (${code})...`,
+            "kko",
+            items,
+            levelCode ? `KKO (${levelCode})` : "Pilih KKO",
           );
-        } else {
-          fillSelect("subkompetensi", allKko);
+        } catch (e) {
+          fillSelect("kko", taxonomy["subkompetensi"] || [], "Pilih KKO");
         }
       }
 
+      function clearCurriculumOptions() {
+        fillDependentSelect("materi", [], "Pilih Jenjang dahulu");
+        fillDependentSelect("submateri", [], "Pilih Elemen terlebih dahulu");
+        fillDependentSelect("kompetensi", [], "Pilih Sub Elemen terlebih dahulu");
+        fillDependentSelect("subkompetensi", [], "Pilih CP terlebih dahulu");
+        $("indikator").value = "";
+      }
+
       function refreshSecondRowOptions() {
-        [
-          "materi",
-          "submateri",
-          "kompetensi",
-          "subkompetensi",
-          "level_kognitif",
-          "konteks",
-          "jenis_soal",
-          "tipe_soal",
-        ].forEach((id) => fillSelect(id, taxonomy[id] || []));
+        if (isKurikulumMerdeka()) {
+          clearCurriculumOptions();
+        } else {
+          ["materi", "submateri", "kompetensi", "subkompetensi"].forEach((id) =>
+            fillDependentSelect(id, taxonomy[id] || [], "Pilih..."),
+          );
+        }
+        ["level_kognitif", "konteks", "jenis_soal"].forEach((id) =>
+          fillSelect(id, taxonomy[id] || []),
+        );
       }
 
       async function loadSchoolValues(question) {
-        $("kurikulum").value = question.kurikulum || "";
+        setSelectValue("kurikulum", question.kurikulum || "");
         if (isKurikulumMerdeka()) {
-          const jenjangList = await api("/api/kurikulum/jenjang");
+          const jenjangList = await api(
+            `/api/kurikulum/jenjang?kurikulum=${encodeURIComponent($("kurikulum").value)}`,
+          );
+          await preloadClassOptions($("kurikulum").value, jenjangList);
+          $("jenjang").disabled = jenjangList.length === 0;
           fillSchoolSelect(
             "jenjang",
             jenjangList,
@@ -1393,69 +2312,47 @@
             question.jenjang || "",
           );
         } else {
-          $("jenjang").value = question.jenjang || "";
+          fillSchoolSelect("jenjang", [], "Pilih Kurikulum dahulu");
+          $("jenjang").disabled = true;
         }
         await updateClassOptions(false);
-        $("kelas").value = question.kelas || "";
+        setSelectValue("kelas", question.kelas || "");
         await updateMapelOptions(false);
-        $("mata_pelajaran").value = question.mata_pelajaran || "";
+        setSelectValue("mata_pelajaran", question.mata_pelajaran || "");
+        await syncKurikulumCp();
+        if (isKurikulumMerdeka()) {
+          if (question.materi) {
+            setSelectValue("materi", question.materi);
+            onElemenChange();
+          }
+          if (question.submateri) {
+            setSelectValue("submateri", question.submateri);
+            onSubElemenChange();
+          }
+          if (question.kompetensi) {
+            setSelectValue("kompetensi", question.kompetensi);
+            onKompetensiChange();
+          }
+          if (question.subkompetensi) {
+            setSelectValue("subkompetensi", question.subkompetensi);
+          }
+        }
       }
 
       async function loadTaxonomy() {
         taxonomy = await api("/api/taxonomy");
-        [
-          "materi",
-          "submateri",
-          "kompetensi",
-          "subkompetensi",
-          "level_kognitif",
-          "konteks",
-          "jenis_soal",
-          "tipe_soal",
-        ].forEach((k) => fillSelect(k, taxonomy[k]));
-        $("newCategory").innerHTML = Object.entries(categories)
-          .map(([k, v]) => `<option value="${k}">${v}</option>`)
-          .join("");
-        renderTaxonomy();
-      }
-
-      function renderTaxonomy() {
-        $("taxonomyList").innerHTML = "";
-        Object.entries(taxonomy).forEach(([cat, items]) => {
-          const group = document.createElement("div");
-          group.style.marginTop = "10px";
-          const title = document.createElement("b");
-          title.textContent = categories[cat] || cat;
-          group.append(title);
-          items.forEach((it) => {
-            const line = document.createElement("div");
-            line.style.display = "flex";
-            line.style.justifyContent = "space-between";
-            line.style.padding = "3px 0";
-            const span = document.createElement("span");
-            span.textContent = it.name;
-            line.append(span);
-            const b = document.createElement("button");
-            b.className = "danger";
-            b.textContent = "Hapus";
-            b.setAttribute("aria-label", `Hapus ${it.name}`);
-            b.style.padding = "3px 8px";
-            b.onclick = async () => {
-              if (confirm(`Hapus item "${it.name}"?`)) {
-                try {
-                  await api(`/api/taxonomy/${it.id}`, { method: "DELETE" });
-                  await loadTaxonomy();
-                  status("Database diperbarui");
-                } catch (e) {
-                  status(e.message);
-                }
-              }
-            };
-            line.append(b);
-            group.append(line);
+        // Hapus duplikat per kategori (tabel lama tanpa UNIQUE constraint
+        // membuat sinkronisasi Excel menimpa opsi ganda di dropdown).
+        for (const cat of Object.keys(taxonomy)) {
+          const seen = new Set();
+          taxonomy[cat] = taxonomy[cat].filter((it) => {
+            if (seen.has(it.name)) return false;
+            seen.add(it.name);
+            return true;
           });
-          $("taxonomyList").append(group);
-        });
+        }
+        refreshSecondRowOptions();
+        await loadKkoDropdown();
       }
 
       function collect() {
@@ -1465,6 +2362,7 @@
         p.mata_pelajaran = $("mata_pelajaran").value;
         p.kelas = $("kelas").value;
         p.kurikulum = $("kurikulum").value;
+        p.kko = $("kko")?.value || "";
         p.stimulus = $("stimulus").value;
         p.pokok_soal = $("pokok_soal").value;
         p.options = $("options")
@@ -1484,7 +2382,68 @@
         return p;
       }
 
+      function renderPreview(d) {
+        const box = $("previewContent");
+        if (!box) return;
+        const opts = Array.isArray(d.options) ? d.options : [];
+        if (!d.stimulus && !d.pokok_soal && !opts.length && !d.body) {
+          box.className = "preview-placeholder";
+          box.textContent =
+            "Draf soal yang dihasilkan akan ditampilkan di sini...";
+          return;
+        }
+        box.className = "preview-block";
+        box.innerHTML = "";
+        if (d.stimulus) {
+          const pStim = document.createElement("p");
+          pStim.innerHTML = "<strong>Stimulus:</strong> ";
+          pStim.append(document.createTextNode(d.stimulus));
+          box.append(pStim);
+        }
+        if (d.pokok_soal) {
+          const pStem = document.createElement("p");
+          pStem.innerHTML = "<strong>Pokok Soal:</strong> ";
+          pStem.append(document.createTextNode(d.pokok_soal));
+          box.append(pStem);
+        }
+        if (opts.length) {
+          const ul = document.createElement("ul");
+          opts.forEach((opt, i) => {
+            const li = document.createElement("li");
+            li.textContent = /^[A-D][.)]/.test(opt)
+              ? opt
+              : "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i] + ". " + opt;
+            ul.append(li);
+          });
+          box.append(ul);
+        }
+        if (d.answer || d.explanation) {
+          const meta = document.createElement("div");
+          meta.className = "preview-meta";
+          if (d.answer) {
+            const bAns = document.createElement("div");
+            bAns.innerHTML = "<strong>Kunci Jawaban:</strong> ";
+            bAns.append(document.createTextNode(d.answer));
+            meta.append(bAns);
+          }
+          if (d.explanation) {
+            const bExp = document.createElement("div");
+            bExp.innerHTML = "<strong>Penjelasan:</strong> ";
+            bExp.append(document.createTextNode(d.explanation));
+            meta.append(bExp);
+          }
+          box.append(meta);
+        }
+        if (d.body && !d.stimulus && !d.pokok_soal) {
+          const pBody = document.createElement("p");
+          pBody.textContent = d.body;
+          box.append(pBody);
+        }
+      }
+
       function putResult(d) {
+        isEditingDraft = false;
+        updateEditButtonUI();
         $("stimulus").value = d.stimulus || $("stimulus").value;
         $("pokok_soal").value = d.pokok_soal || "";
         $("options").value = (d.options || [])
@@ -1500,44 +2459,159 @@
         )
           $("answer").value = d.answer;
         $("explanation").value = d.explanation || "";
+        renderPreview({
+          stimulus: $("stimulus").value,
+          pokok_soal: $("pokok_soal").value,
+          options: d.options || [],
+          answer: $("answer").value,
+          explanation: $("explanation").value,
+          body: d.body || "",
+        });
       }
 
-      // Event Listeners Dropdown Kurikulum Merdeka & Taksonomi
+      let isEditingDraft = false;
+
+      function updateEditButtonUI() {
+        const btn = $("editDraftBtn");
+        if (!btn) return;
+        btn.classList.toggle("active", isEditingDraft);
+        btn.setAttribute("aria-pressed", String(isEditingDraft));
+        const labelSpan = btn.querySelector("span");
+        if (labelSpan) {
+          labelSpan.textContent = isEditingDraft ? "Selesai" : "Edit";
+        }
+      }
+
+      function getCurrentDraftData() {
+        return {
+          stimulus: $("stimulus").value,
+          pokok_soal: $("pokok_soal").value,
+          options: $("options")
+            .value.split(/\n|\s*;\s*/)
+            .map((x) => x.trim())
+            .filter(Boolean),
+          answer: $("answer").value,
+          explanation: $("explanation").value,
+        };
+      }
+
+      function renderDraftEditor() {
+        const box = $("previewContent");
+        if (!box) return;
+        const cur = getCurrentDraftData();
+        box.className = "draft-editor";
+        box.innerHTML = `
+          <div class="draft-editor-row">
+            <label for="editStimulus">Stimulus</label>
+            <textarea id="editStimulus" rows="3" placeholder="Tulis atau edit stimulus soal..."></textarea>
+          </div>
+          <div class="draft-editor-row">
+            <label for="editPokokSoal">Pokok Soal</label>
+            <textarea id="editPokokSoal" rows="2" placeholder="Tulis atau edit pokok soal..."></textarea>
+          </div>
+          <div class="draft-editor-row">
+            <label for="editOptions">Pilihan Jawaban (satu opsi per baris)</label>
+            <textarea id="editOptions" rows="4" placeholder="A. ...&#10;B. ...&#10;C. ...&#10;D. ..."></textarea>
+          </div>
+          <div class="draft-editor-grid">
+            <div class="draft-editor-row">
+              <label for="editAnswer">Kunci</label>
+              <select id="editAnswer">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="C">C</option>
+                <option value="D">D</option>
+              </select>
+            </div>
+            <div class="draft-editor-row">
+              <label for="editExplanation">Penjelasan</label>
+              <textarea id="editExplanation" rows="2" placeholder="Tulis atau edit penjelasan kunci jawaban..."></textarea>
+            </div>
+          </div>
+        `;
+        $("editStimulus").value = cur.stimulus;
+        $("editPokokSoal").value = cur.pokok_soal;
+        $("editOptions").value = cur.options.join("\n");
+        $("editAnswer").value = cur.answer || "A";
+        $("editExplanation").value = cur.explanation;
+
+        const syncBack = () => {
+          $("stimulus").value = $("editStimulus").value;
+          $("pokok_soal").value = $("editPokokSoal").value;
+          $("options").value = $("editOptions")
+            .value.split(/\n/)
+            .map((x) => x.trim())
+            .filter(Boolean)
+            .join("; ");
+          $("answer").value = $("editAnswer").value;
+          $("explanation").value = $("editExplanation").value;
+        };
+
+        [
+          "editStimulus",
+          "editPokokSoal",
+          "editOptions",
+          "editExplanation",
+        ].forEach((id) => $(id).addEventListener("input", syncBack));
+        $("editAnswer").addEventListener("change", syncBack);
+        $("editStimulus").focus();
+      }
+
+      $("editDraftBtn")?.addEventListener("click", () => {
+        isEditingDraft = !isEditingDraft;
+        updateEditButtonUI();
+        if (isEditingDraft) {
+          renderDraftEditor();
+          $("previewBox")?.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+          });
+          status("Mode edit draf soal aktif");
+        } else {
+          renderPreview(getCurrentDraftData());
+          status("Perubahan draf diterapkan");
+        }
+      });
+
+      // Event Listeners Dropdown Kurikulum & Taksonomi
       $("kurikulum").addEventListener("change", async () => {
         currentCpRows = [];
+        clearCurriculumOptions();
+        fillSchoolSelect("jenjang", [], "Memuat Jenjang...");
+        $("jenjang").disabled = true;
+        classOptionsByJenjang = {};
+        $("kelas").disabled = true;
+        fillSchoolSelect("kelas", [], "Pilih Jenjang dahulu");
+        $("mata_pelajaran").disabled = true;
+        fillSchoolSelect("mata_pelajaran", [], "Pilih Kelas dahulu");
         if (isKurikulumMerdeka()) {
           try {
-            const jenjangList = await api("/api/kurikulum/jenjang");
+            const kurikulum = $("kurikulum").value;
+            const jenjangList = await api(
+              `/api/kurikulum/jenjang?kurikulum=${encodeURIComponent(kurikulum)}`,
+            );
+            await preloadClassOptions(kurikulum, jenjangList);
+            $("jenjang").disabled = jenjangList.length === 0;
             fillSchoolSelect("jenjang", jenjangList, "Pilih Jenjang");
-            fillSchoolSelect("kelas", [], "Pilih Jenjang dahulu");
-            $("kelas").disabled = true;
-            fillSchoolSelect("mata_pelajaran", [], "Pilih Kelas dahulu");
-            status("Database Kurikulum Merdeka aktif");
+            status("Database kurikulum aktif");
           } catch (e) {
+            fillSchoolSelect("jenjang", [], "Gagal memuat Jenjang");
             status(e.message);
           }
         } else {
-          fillSchoolSelect("jenjang", schoolOptions.jenjang, "Pilih Jenjang");
-          fillSchoolSelect(
-            "mata_pelajaran",
-            schoolOptions.mata_pelajaran,
-            "Pilih Mata Pelajaran",
-          );
-          await updateClassOptions(true);
-          refreshSecondRowOptions();
+          fillSchoolSelect("jenjang", [], "Pilih Kurikulum dahulu");
         }
+        refreshSecondRowOptions();
       });
 
       $("jenjang").addEventListener("change", async () => {
         await updateClassOptions(true);
-        if (isKurikulumMerdeka()) {
-          fillSchoolSelect("mata_pelajaran", [], "Pilih Kelas dahulu");
-        }
+        await syncKurikulumCp();
       });
 
       $("kelas").addEventListener("change", async () => {
         await updateMapelOptions(true);
-        if (!isKurikulumMerdeka()) refreshSecondRowOptions();
+        await syncKurikulumCp();
       });
 
       $("mata_pelajaran").addEventListener("change", async () => {
@@ -1550,35 +2624,28 @@
 
       $("materi").addEventListener("change", onElemenChange);
       $("submateri").addEventListener("change", onSubElemenChange);
+      $("kompetensi").addEventListener("change", onKompetensiChange);
       $("level_kognitif").addEventListener("change", filterKkoByLevel);
 
-      updateClassOptions(true);
-
-      $("closeManager").onclick = () => {
-        $("manager").classList.add("hidden");
-        $("adminBtn").setAttribute("aria-expanded", "false");
-        $("adminBtn").focus();
-      };
-      $("refreshTaxonomy").onclick = () =>
-        loadTaxonomy()
-          .then(() => status("Database dimuat ulang"))
-          .catch((e) => status(e.message));
-      $("addTaxonomy").onclick = async () => {
-        try {
-          await api("/api/taxonomy", {
-            method: "POST",
-            body: JSON.stringify({
-              category: $("newCategory").value,
-              name: $("newName").value.trim(),
-            }),
-          });
-          $("newName").value = "";
-          await loadTaxonomy();
-          status("Item ditambahkan");
-        } catch (e) {
-          status(e.message);
+      function adjustWordCount(delta) {
+        const el = $("jumlah_kata");
+        const cur = Number(el.value) || 200;
+        el.value = Math.max(1, Math.min(5000, cur + delta));
+      }
+      $("wordMinus")?.addEventListener("click", () => adjustWordCount(-10));
+      $("wordPlus")?.addEventListener("click", () => adjustWordCount(10));
+      $("promptNotes")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $("generateBtn").click();
         }
-      };
+      });
+
+      // Initialize searchable controls before loading their Excel-backed options.
+      ["jenjang", "mata_pelajaran", "kelas", "kurikulum"].forEach((id) =>
+        syncSearchableSelect(id),
+      );
+
       $("generateBtn").onclick = async () => {
         try {
           status("Sedang menghasilkan...");
@@ -1662,7 +2729,7 @@
           b.onclick = async () => {
             await loadSchoolValues(q);
             Object.keys(categories).forEach((k) => {
-              if ($(k) && q[k]) $(k).value = q[k];
+              if ($(k) && q[k]) setSelectValue(k, q[k]);
             });
             $("stimulus").value = q.stimulus || "";
             $("pokok_soal").value = q.pokok_soal || "";
@@ -1673,27 +2740,25 @@
             )
               $("answer").value = q.answer;
             $("explanation").value = q.explanation || "";
+            renderPreview(q);
             window.scrollTo({ top: 0, behavior: "auto" });
           };
           card.append(b);
           root.append(card);
         });
       }
-      $("databaseBtn").onclick = () => {
+      $("databaseBtn")?.addEventListener("click", () => {
         window.location.href = "/database";
-      };
-      $("settingsBtn").onclick = () => {
+      });
+      $("settingsBtn")?.addEventListener("click", () => {
         window.location.href = "/pengaturan";
-      };
-      $("adminBtn").onclick = () => {
-        const isOpening = $("manager").classList.contains("hidden");
-        $("manager").classList.toggle("hidden", !isOpening);
-        $("adminBtn").setAttribute("aria-expanded", String(isOpening));
-        if (isOpening) {
-          $("manager").scrollIntoView({ behavior: "auto", block: "start" });
-          $("newCategory").focus({ preventScroll: true });
-        }
-      };
+      });
+
+      // Auth: tampilkan info user yang login, sembunyikan fitur admin untuk non-admin
+      const isAdmin = {{ (session.get('role') == 'admin') | tojson }};
+      document.getElementById("databaseBtn")?.toggleAttribute("hidden", !isAdmin);
+      document.getElementById("settingsBtn")?.toggleAttribute("hidden", !isAdmin);
+
       $("homeBtn").onclick = () => {
         window.scrollTo({ top: 0, behavior: "auto" });
         $("bankSection").classList.add("hidden");
@@ -1701,14 +2766,24 @@
       $("bankBtn").onclick = () => {
         window.location.href = "/bank-soal";
       };
-      loadTaxonomy()
+      initKurikulumOptions()
+        .then(loadTaxonomy)
         .then(loadQuestions)
-        .then(() => status("Pilihan siap digunakan"))
+        .then(() => {
+          if (dbKurikulumSet.size && !$("jenjang").disabled) {
+            status("Pilihan siap digunakan");
+          }
+        })
         .catch((e) => status("Gagal memuat aplikasi: " + e.message));
-    </script>
-    <footer class="site-footer">
-      <span>PENGEN</span>
-      <span>Pengembangan instrumen pembelajaran</span>
-    </footer>
-  </body>
+
+</script>
+<a class="logout-float" href="/logout" aria-label="Keluar dari aplikasi" title="Keluar">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"></path>
+    <path d="M17 16l5-4-5-4"></path>
+    <path d="M22 12H10"></path>
+  </svg>
+  Keluar
+</a>
+</body>
 </html>

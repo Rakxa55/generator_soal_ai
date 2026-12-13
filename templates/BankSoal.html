@@ -8,7 +8,7 @@
       :root {
         --navy: #1e3a8a;
         --blue: #2563eb;
-        --violet: #7c3aed;
+        --violet: #1d4ed8;
         --canvas: #f8fafc;
         --paper: #fff;
         --border: #e2e8f0;
@@ -146,7 +146,7 @@
       .filters input:focus,
       .filters select:focus {
         border-color: var(--violet);
-        box-shadow: 0 0 0 3px #7c3aed24;
+        box-shadow: 0 0 0 3px #1d4ed824;
       }
       .result-head {
         display: flex;
@@ -236,7 +236,39 @@
           padding: 15px;
         }
       }
-    </style>
+
+.logout-float {
+  position: fixed;
+  left: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 10000;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid #991b1b;
+  border-radius: 8px;
+  background: #b91c1c;
+  color: #fff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(127, 29, 29, 0.32);
+}
+.logout-float:hover {
+  background: #991b1b;
+}
+.logout-float:focus-visible {
+  outline: 3px solid #1e3a8a;
+  outline-offset: 3px;
+}
+.logout-float svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+</style>
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
@@ -249,7 +281,7 @@
         <nav aria-label="Navigasi utama">
           <a href="/">Beranda</a><a href="/database">Database</a
           ><a href="/bank-soal" aria-current="page">Bank Soal</a
-          ><a href="/pengaturan">Pengaturan</a>
+          ><a href="/pengaturan">Pengaturan</a
         </nav>
       </div>
     </header>
@@ -404,10 +436,19 @@
       search.addEventListener("input", render);
       level.addEventListener("change", render);
       load();
-    </script>
+
+</script>
     <footer class="site-footer">
       <span>PENGEN</span>
       <span>Pengembangan instrumen pembelajaran</span>
     </footer>
-  </body>
+    <a class="logout-float" href="/logout" aria-label="Keluar dari aplikasi" title="Keluar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h5"></path>
+        <path d="M17 16l5-4-5-4"></path>
+        <path d="M22 12H10"></path>
+      </svg>
+      Keluar
+    </a>
+</body>
 </html>
