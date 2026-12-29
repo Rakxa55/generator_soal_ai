@@ -739,6 +739,28 @@
           </table>
         </div>
       </details>
+
+      <details class="database-table-section">
+        <summary>Tabel Identitas Users <span id="usersCount" class="table-count">0</span></summary>
+        <div class="section-toolbar">
+          <span class="table-note">Akun login aplikasi. Password hanya diisi saat pembuatan akun.</span>
+          <button type="button" class="btn-primary" data-add-table="users">Tambah User</button>
+        </div>
+        <div class="table-wrap">
+          <table class="db-table" aria-label="Tabel Identitas Users">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Nama Lengkap</th>
+                <th>Aktif</th>
+                <th>Terakhir Diperbarui</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="usersBody"><tr><td colspan="5">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </details>
     </main>
 
     <!-- Modal Tambah / Edit Item -->
@@ -1037,6 +1059,29 @@
             },
           ],
         },
+        users: {
+          title: "User",
+          fields: [
+            { key: "username", label: "Username", required: true },
+            { key: "password", label: "Password", type: "password", required: true },
+            { key: "email", label: "Email", required: true },
+            { key: "nama_lengkap", label: "Nama Lengkap", required: true },
+            {
+              key: "role",
+              label: "Role",
+              type: "select",
+              options: ["admin", "user"],
+              required: true,
+            },
+            {
+              key: "is_active",
+              label: "Aktif",
+              type: "select",
+              options: ["1", "0"],
+              required: true,
+            },
+          ],
+        },
       };
 
       function setTableCount(id, count) {
@@ -1174,6 +1219,46 @@
         }
       }
 
+      async function loadUsersTable() {
+        try {
+          const users = await apiJson("/api/users");
+          renderUsersTable(users);
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      }
+
+      function renderUsersTable(users) {
+        const body = document.getElementById("usersBody");
+        body.replaceChildren();
+        setTableCount("usersCount", users.length);
+        if (!users.length) {
+          const tr = body.insertRow();
+          appendTextCell(tr, "Belum ada user.", "text-left").colSpan = 5;
+          return;
+        }
+        users.forEach((u) => {
+          const tr = body.insertRow();
+          appendTextCell(tr, u.email || "", "text-left");
+          appendTextCell(tr, u.nama_lengkap || "", "text-left");
+          appendTextCell(tr, u.is_active ? "Aktif" : "Tidak Aktif", "text-left");
+          appendTextCell(tr, u.updated_at || "-", "text-left");
+          const actions = appendTextCell(tr, "", "table-actions");
+          actions.append(makeTableAction("Hapus", "del", () => deleteUser(u.id)));
+        });
+      }
+
+      async function deleteUser(user_id) {
+        if (!confirm("Hapus user ini?")) return;
+        try {
+          await apiJson(`/api/users/${user_id}`, { method: "DELETE" });
+          setStatus("User berhasil dihapus.");
+          await loadUsersTable();
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      }
+
       function openTableEditor(table, row = null) {
         activeTable = table;
         const definition = tableEditorDefinitions[table];
@@ -1205,7 +1290,7 @@
             control.value = row?.[field.key] || (field.key === "distractors" ? "3" : "");
           } else {
             control = document.createElement("input");
-            control.type = "text";
+            control.type = field.type === "password" ? "password" : "text";
             control.value = row?.[field.key] || "";
           }
           control.id = inputId;
@@ -1256,13 +1341,19 @@
             ? tableRecordId.value
               ? `/api/database/kko/${tableRecordId.value}`
               : "/api/database/kko"
-            : `/api/database/reference/${activeTable}`;
+            : activeTable === "users"
+              ? "/api/users"
+              : `/api/database/reference/${activeTable}`;
         const isEditing = activeTable === "opsi" || Boolean(tableRecordId.value || tableOldName.value);
         const method = isEditing
           ? "PUT"
           : "POST";
         if (activeTable === "opsi") {
           payload.values = String(payload.values || "").split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+        }
+        if (activeTable === "users") {
+          payload.role = payload.role || "user";
+          payload.is_active = Number(payload.is_active) || 1;
         }
         if (activeTable !== "opsi" && activeTable !== "kko" && method === "PUT") {
           payload.old_name = tableOldName.value;
@@ -1279,6 +1370,7 @@
               : "Data berhasil disimpan ke database dan Excel.",
           );
           await loadManagementTables();
+          if (activeTable === "users") await loadUsersTable();
         } catch (err) {
           setStatus(err.message, true);
         } finally {
@@ -1420,6 +1512,7 @@
 
       loadJenjangOptions().then(() => loadRows(1));
       loadManagementTables();
+      loadUsersTable();
 
 </script>
 
