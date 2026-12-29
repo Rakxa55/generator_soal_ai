@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Pengembangan Instrumen Satuan Pendidikan (PENGENTUKAN)</title>
+    <title>Pengembangan Instrumen Satuan Pendidikan (PENGEN)</title>
     <style>
       :root {
         --primary: #1e3a8a;
@@ -1442,7 +1442,7 @@
       <div class="header-inner">
         <div class="brand-wrap">
           <div class="brand-mark">
-            Pengembangan Instrumen Satuan Pendidikan (PENGEN TUKAN)
+            Pengembangan Instrumen Satuan Pendidikan (PENGEN)
           </div>
         </div>
         <nav class="top-nav" aria-label="Menu utama">
@@ -1462,8 +1462,7 @@
               <polyline points="9 22 9 12 15 12 15 22"></polyline></svg
             >Beranda
           </button>
-          {% if session.get('role') == 'admin' %}
-          <button id="databaseBtn" type="button">
+          <button id="databaseBtn" type="button" hidden>
             <svg
               width="15"
               height="15"
@@ -1480,7 +1479,6 @@
               <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg
             >Database
           </button>
-          {% endif %}
           <button id="bankBtn" type="button">
             <svg
               width="15"
@@ -1500,8 +1498,7 @@
               <path d="M6 10h10"></path></svg
             >Bank Soal
           </button>
-          {% if session.get('role') == 'admin' %}
-          <button id="settingsBtn" type="button">
+          <button id="settingsBtn" type="button" hidden>
             <svg
               width="15"
               height="15"
@@ -1519,7 +1516,6 @@
               <circle cx="12" cy="12" r="3"></circle></svg
             >Pengaturan
           </button>
-          {% endif %}
         </nav>
       </div>
     </header>
@@ -1662,7 +1658,7 @@
             <div class="opsi-controls">
               <div class="opsi-group">
                 <label for="answer">Kunci</label>
-                <select id="answer" aria-label="Jawaban benar">
+                <select id="answer" aria-label="Jawaban benar" disabled>
                   <option>A</option>
                   <option>B</option>
                   <option>C</option>
@@ -1671,7 +1667,7 @@
               </div>
               <div class="opsi-group">
                 <label for="distractors">Pengecoh</label>
-                <select id="distractors" aria-label="Pengecoh">
+                <select id="distractors" aria-label="Pengecoh" disabled>
                   <option>1</option>
                   <option>2</option>
                   <option selected>3</option>
@@ -1809,6 +1805,7 @@
       let currentCpRows = [];
       let dbKurikulumSet = new Set();
       let classOptionsByJenjang = {};
+      let kkoRequestId = 0;
       const $ = (id) => document.getElementById(id);
 
       // Daftar ID dropdown yang akan diberi fitur pencarian (search bar)
@@ -1878,16 +1875,51 @@
         if (!s || s === "Pilihan siap digunakan" || s === "Memuat pilihan...") {
           el.textContent = "";
           el.style.display = "none";
+          el.classList.remove("is-approved", "is-draft", "is-revised");
           return;
         }
         el.textContent = s;
         el.style.display = "inline-flex";
+        el.classList.remove("is-approved", "is-draft", "is-revised");
+        const lower = s.toLowerCase();
+        if (
+          lower.includes("gagal") ||
+          lower.includes("tidak dapat") ||
+          lower.includes("lengkapi") ||
+          lower.includes("masih kosong") ||
+          lower.includes("ditolak") ||
+          lower.includes("tidak tersedia")
+        ) {
+          el.classList.add("is-revised");
+        } else if (
+          lower.includes("draf") ||
+          lower.includes("edit") ||
+          lower.includes("menyiapkan")
+        ) {
+          el.classList.add("is-draft");
+        } else if (
+          lower.includes("siap") ||
+          lower.includes("ditemukan") ||
+          lower.includes("disimpan") ||
+          lower.includes("dibuat") ||
+          lower.includes("ekspor") ||
+          lower.includes("diterapkan")
+        ) {
+          el.classList.add("is-approved");
+        }
       }
       async function api(url, options = {}) {
-        const r = await fetch(url, {
-          headers: { "Content-Type": "application/json" },
-          ...options,
-        });
+        let r;
+        try {
+          r = await fetch(url, {
+            headers: { "Content-Type": "application/json" },
+            ...options,
+          });
+        } catch (e) {
+          throw new Error(
+            "Tidak dapat terhubung ke aplikasi. Periksa koneksi dan pastikan server PENGEN berjalan.",
+          );
+        }
         const data = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(data.error || "Permintaan gagal");
         return data;
@@ -1903,6 +1935,34 @@
           }),
         );
         classOptionsByJenjang = options;
+      }
+
+      async function loadFormDropdownOptions() {
+        const dropdowns = await api("/api/form-dropdown-options");
+        const fields = [
+          ["answer", dropdowns.answer, "A"],
+          ["distractors", dropdowns.distractors, "3"],
+        ];
+        fields.forEach(([id, values]) => {
+          if (
+            !Array.isArray(values) ||
+            !values.length ||
+            values.some((value) => typeof value !== "string")
+          ) {
+            throw new Error(`Pilihan dropdown ${id} tidak valid.`);
+          }
+        });
+        fields.forEach(([id, values, preferred]) => {
+          const select = $(id);
+          const previous = select.value;
+          select.replaceChildren(...values.map((value) => new Option(value, value)));
+          select.value = values.includes(previous)
+            ? previous
+            : values.includes(preferred)
+              ? preferred
+              : values[0];
+          select.disabled = false;
+        });
       }
 
       function isKurikulumMerdeka() {
@@ -2260,18 +2320,23 @@
       }
 
       async function loadKkoDropdown(levelCode = "") {
+        const requestId = ++kkoRequestId;
         try {
           const url = levelCode
             ? `/api/kurikulum/kko?level=${encodeURIComponent(levelCode)}`
             : "/api/kurikulum/kko";
           const rows = await api(url);
-          const items = rows.map((r) => ({ name: r.kko }));
+          if (requestId !== kkoRequestId) return;
+          const items = [...new Set(rows.map((r) => r.kko).filter(Boolean))].map(
+            (name) => ({ name }),
+          );
           fillSelect(
             "kko",
             items,
             levelCode ? `KKO (${levelCode})` : "Pilih KKO",
           );
         } catch (e) {
+          if (requestId !== kkoRequestId) return;
           fillSelect("kko", taxonomy["subkompetensi"] || [], "Pilih KKO");
         }
       }
@@ -2754,10 +2819,13 @@
         window.location.href = "/pengaturan";
       });
 
-      // Auth: tampilkan info user yang login, sembunyikan fitur admin untuk non-admin
-      const isAdmin = {{ (session.get('role') == 'admin') | tojson }};
-      document.getElementById("databaseBtn")?.toggleAttribute("hidden", !isAdmin);
-      document.getElementById("settingsBtn")?.toggleAttribute("hidden", !isAdmin);
+      api("/api/me")
+        .then(({ role }) => {
+          const isAdmin = role === "admin";
+          document.getElementById("databaseBtn")?.toggleAttribute("hidden", !isAdmin);
+          document.getElementById("settingsBtn")?.toggleAttribute("hidden", !isAdmin);
+        })
+        .catch((error) => console.error("Gagal memuat hak akses:", error));
 
       $("homeBtn").onclick = () => {
         window.scrollTo({ top: 0, behavior: "auto" });
@@ -2766,15 +2834,29 @@
       $("bankBtn").onclick = () => {
         window.location.href = "/bank-soal";
       };
-      initKurikulumOptions()
-        .then(loadTaxonomy)
-        .then(loadQuestions)
-        .then(() => {
-          if (dbKurikulumSet.size && !$("jenjang").disabled) {
-            status("Pilihan siap digunakan");
-          }
-        })
-        .catch((e) => status("Gagal memuat aplikasi: " + e.message));
+      async function initApp() {
+        await initKurikulumOptions();
+        const results = await Promise.allSettled([
+          loadFormDropdownOptions(),
+          loadTaxonomy(),
+          loadQuestions(),
+        ]);
+        const failures = results.filter((result) => result.status === "rejected");
+        if (failures.length) {
+          status(
+            "Sebagian data gagal dimuat: " +
+              (failures[0].reason?.message || "Periksa koneksi aplikasi."),
+          );
+          return;
+        }
+        if (dbKurikulumSet.size && !$("jenjang").disabled) {
+          status("Pilihan siap digunakan");
+        }
+      }
+
+      initApp().catch((e) =>
+        status("Gagal memuat aplikasi: " + e.message),
+      );
 
 </script>
 <a class="logout-float" href="/logout" aria-label="Keluar dari aplikasi" title="Keluar">

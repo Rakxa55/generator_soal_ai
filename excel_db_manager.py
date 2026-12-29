@@ -162,6 +162,27 @@ def sync_taxonomy_from_kurikulum(db_path=DB_PATH):
     return True, f"Disinkronkan {total} item taksonomi dari data kurikulum Excel ke tabel taxonomy."
 
 
+def sync_excel_sheets(sheets, workbook_path=EXCEL_KM_PATH):
+    """Write managed database views to named sheets without changing other sheets."""
+    if not os.path.exists(workbook_path):
+        raise FileNotFoundError(f"Workbook Excel tidak ditemukan: {workbook_path}")
+
+    workbook = openpyxl.load_workbook(workbook_path)
+    for sheet_name, (headers, rows) in sheets.items():
+        worksheet = workbook[sheet_name] if sheet_name in workbook.sheetnames else workbook.create_sheet(sheet_name)
+        if worksheet.max_row:
+            worksheet.delete_rows(1, worksheet.max_row)
+        worksheet.append(headers)
+        for row in rows:
+            worksheet.append(row)
+        worksheet.freeze_panes = "A2"
+        worksheet.auto_filter.ref = worksheet.dimensions
+        for cell in worksheet[1]:
+            cell.font = openpyxl.styles.Font(bold=True)
+
+    workbook.save(workbook_path)
+
+
 def get_excel_status(db_path=DB_PATH):
     """
     Returns statistics and metadata about the connected Excel database.

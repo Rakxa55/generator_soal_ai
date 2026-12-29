@@ -289,6 +289,93 @@
         color: var(--red);
       }
 
+      .database-table-section {
+        margin-top: 14px;
+        padding: 14px 16px;
+        background: var(--paper);
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+      }
+      .database-table-section > summary {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 36px;
+        color: var(--navy);
+        font-size: 1rem;
+        font-weight: 750;
+        cursor: pointer;
+      }
+      .table-count {
+        display: inline-flex;
+        min-width: 26px;
+        height: 24px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 7px;
+        border-radius: 999px;
+        background: #eff6ff;
+        color: var(--navy);
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+      .table-note {
+        margin: 8px 0 10px;
+        color: var(--muted);
+        font-size: 0.84rem;
+      }
+      .section-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 8px 0 10px;
+      }
+      .section-toolbar .table-note {
+        margin: 0;
+      }
+      .section-toolbar .btn-primary {
+        min-height: 38px;
+        padding: 7px 12px;
+      }
+      .table-actions {
+        white-space: nowrap;
+      }
+      .table-actions .row-btn {
+        width: auto;
+        min-width: 44px;
+        min-height: 36px;
+        padding: 5px 8px;
+      }
+      .database-table-section table.db-table {
+        min-width: 560px;
+      }
+      .database-table-section table[aria-label="Dropdown Kunci dan Pengecoh"] {
+        min-width: 560px;
+      }
+      .database-table-section table[aria-label="Tabel Transaksi"] {
+        min-width: 2200px;
+      }
+      #tableFormFields select {
+        min-height: 40px;
+        padding: 7px 10px;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 7px;
+        background: #ffffff;
+        color: var(--ink);
+        font-size: 0.88rem;
+      }
+      .database-table-section summary:focus-visible,
+      .database-table-section button:focus-visible,
+      #tableFormFields input:focus-visible,
+      #tableFormFields textarea:focus-visible,
+      #tableFormFields select:focus-visible {
+        outline: 3px solid #93c5fd;
+        outline-offset: 2px;
+      }
+
       /* Modal Tambah / Edit Item */
       .modal-backdrop {
         position: fixed;
@@ -400,6 +487,9 @@
         }
         .filter-bar input {
           width: 100%;
+        }
+        .database-table-section {
+          padding: 12px;
         }
       }
 
@@ -560,6 +650,95 @@
 
         <div id="statusMsg" class="status-msg" role="status" aria-live="polite"></div>
       </section>
+
+      <details class="database-table-section">
+        <summary>Tabel Level Kognitif &amp; KKO <span id="kkoCount" class="table-count">0</span></summary>
+        <div class="section-toolbar">
+          <span class="table-note">Terhubung ke daftar KKO yang digunakan formulir soal dan disinkronkan ke Excel.</span>
+          <button type="button" class="btn-primary" data-add-table="kko">Tambah KKO</button>
+        </div>
+        <div class="table-wrap">
+          <table class="db-table" aria-label="Tabel Level Kognitif dan KKO">
+            <thead><tr><th>Level</th><th>Tingkatan Kognitif</th><th>KKO</th><th>Aksi</th></tr></thead>
+            <tbody id="kkoBody"><tr><td colspan="4">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="database-table-section">
+        <summary>Tabel Konteks <span id="konteksCount" class="table-count">0</span></summary>
+        <div class="section-toolbar">
+          <span class="table-note">Perubahan ikut memperbarui pilihan konteks pada formulir soal.</span>
+          <button type="button" class="btn-primary" data-add-table="konteks">Tambah konteks</button>
+        </div>
+        <div class="table-wrap">
+          <table class="db-table" aria-label="Tabel Konteks">
+            <thead><tr><th>Konteks</th><th>Aksi</th></tr></thead>
+            <tbody id="konteksBody"><tr><td colspan="2">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="database-table-section">
+        <summary>Tabel Jenis Soal <span id="jenisSoalCount" class="table-count">0</span></summary>
+        <div class="section-toolbar">
+          <span class="table-note">Perubahan ikut memperbarui pilihan jenis soal pada formulir.</span>
+          <button type="button" class="btn-primary" data-add-table="jenis_soal">Tambah jenis soal</button>
+        </div>
+        <div class="table-wrap">
+          <table class="db-table" aria-label="Tabel Jenis Soal">
+            <thead><tr><th>Jenis Soal</th><th>Aksi</th></tr></thead>
+            <tbody id="jenisSoalBody"><tr><td colspan="2">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="database-table-section">
+        <summary>Dropdown Kunci &amp; Pengecoh <span id="opsiCount" class="table-count">0</span></summary>
+        <p class="table-note">Atur pilihan yang tersedia pada dropdown formulir. Kunci mendukung A–D dan Pengecoh mendukung 1–4; halaman formulir perlu dimuat ulang setelah perubahan.</p>
+        <div class="table-wrap">
+          <table class="db-table" aria-label="Dropdown Kunci dan Pengecoh">
+            <thead><tr><th>Dropdown</th><th>Pilihan tersedia</th><th>Aksi</th></tr></thead>
+            <tbody id="opsiBody"><tr><td colspan="3">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </details>
+
+      <details class="database-table-section" open>
+        <summary>Tabel Transaksi <span id="transaksiCount" class="table-count">0</span></summary>
+        <p class="table-note">Riwayat aktivitas generate AI & simpan soal dengan detail lengkap sesuai format Excel transaksi.</p>
+        <div class="table-wrap">
+          <table class="db-table" aria-label="Tabel Transaksi">
+            <thead>
+              <tr>
+                <th>Jenis</th>
+                <th>Kurikulum</th>
+                <th>Jenjang</th>
+                <th>Kelas/Fase</th>
+                <th>Mata Pelajaran</th>
+                <th>Elemen</th>
+                <th>Sub Elemen</th>
+                <th>Capaian Pembelajaran (CP)</th>
+                <th>Level Kognitif</th>
+                <th>KKO</th>
+                <th>Konteks</th>
+                <th>Jenis Soal</th>
+                <th>Stimulus</th>
+                <th>Gambar/Grafik/Tabel</th>
+                <th>Jumlah Kata</th>
+                <th>Pokok Soal</th>
+                <th>Kunci</th>
+                <th>Pengecoh</th>
+                <th>Penjelasan</th>
+                <th>Indikator</th>
+                <th>Pengguna</th>
+                <th>Waktu</th>
+              </tr>
+            </thead>
+            <tbody id="transaksiBody"><tr><td colspan="22">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+      </details>
     </main>
 
     <!-- Modal Tambah / Edit Item -->
@@ -605,9 +784,28 @@
               <textarea id="fSubCp" placeholder="Opsional: sub-Capaian Pembelajaran (CP)-kompetensi..."></textarea>
             </div>
           </div>
+
           <div class="modal-actions">
             <button type="button" id="cancelModalBtn" class="btn-secondary">Batal</button>
             <button type="submit" id="saveModalBtn" class="btn-primary">Simpan ke Excel & Database</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="tableModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tableModalTitle">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h2 id="tableModalTitle">Edit tabel</h2>
+          <button type="button" id="closeTableModalBtn" class="modal-close" aria-label="Tutup">×</button>
+        </div>
+        <form id="tableForm">
+          <input type="hidden" id="tableRecordId" />
+          <input type="hidden" id="tableOldName" />
+          <div id="tableFormFields" class="modal-grid"></div>
+          <div class="modal-actions">
+            <button type="button" id="cancelTableModalBtn" class="btn-secondary">Batal</button>
+            <button type="submit" id="saveTableBtn" class="btn-primary">Simpan ke Excel &amp; Database</button>
           </div>
         </form>
       </div>
@@ -638,11 +836,19 @@
       const fSubElemen = document.getElementById("fSubElemen");
       const fCp = document.getElementById("fCp");
       const fSubCp = document.getElementById("fSubCp");
+      const tableModal = document.getElementById("tableModal");
+      const tableForm = document.getElementById("tableForm");
+      const tableFormFields = document.getElementById("tableFormFields");
+      const tableModalTitle = document.getElementById("tableModalTitle");
+      const tableRecordId = document.getElementById("tableRecordId");
+      const tableOldName = document.getElementById("tableOldName");
+      const saveTableBtn = document.getElementById("saveTableBtn");
 
       let currentPage = 1;
       const perPage = 50;
       let totalPages = 1;
       let searchTimer = null;
+      let activeTable = "";
 
       function setStatus(msg, isError = false) {
         statusMsg.textContent = msg;
@@ -797,6 +1003,291 @@
         });
       }
 
+      const tableEditorDefinitions = {
+        konteks: {
+          title: "Konteks",
+          fields: [{ key: "name", label: "Nama konteks", required: true }],
+        },
+        jenis_soal: {
+          title: "Jenis Soal",
+          fields: [{ key: "name", label: "Jenis soal", required: true }],
+        },
+        kko: {
+          title: "Level Kognitif & KKO",
+          fields: [
+            {
+              key: "level",
+              label: "Level kognitif",
+              type: "select",
+              options: ["C1", "C2", "C3", "C4", "C5", "C6"],
+              required: true,
+            },
+            { key: "tingkatan_kognitif", label: "Tingkatan kognitif", required: true },
+            { key: "kko", label: "Kata kerja operasional", required: true },
+          ],
+        },
+        opsi: {
+          title: "Pilihan dropdown",
+          fields: [
+            {
+              key: "values",
+              label: "Pilihan tersedia (satu per baris)",
+              type: "textarea",
+              required: true,
+            },
+          ],
+        },
+      };
+
+      function setTableCount(id, count) {
+        document.getElementById(id).textContent = Number(count).toLocaleString("id-ID");
+      }
+
+      function appendTextCell(row, value, className = "") {
+        const cell = document.createElement("td");
+        if (className) cell.className = className;
+        cell.textContent = value == null ? "" : String(value);
+        row.appendChild(cell);
+        return cell;
+      }
+
+      function makeTableAction(label, className, handler) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `row-btn ${className || ""}`.trim();
+        button.textContent = label;
+        button.setAttribute("aria-label", label);
+        button.addEventListener("click", handler);
+        return button;
+      }
+
+      function renderListTable(bodyId, rows, category) {
+        const body = document.getElementById(bodyId);
+        body.replaceChildren();
+        if (!rows.length) {
+          const tr = body.insertRow();
+          appendTextCell(tr, "Belum ada data.", "text-left").colSpan = 2;
+          return;
+        }
+        rows.forEach(({ name }) => {
+          const tr = body.insertRow();
+          appendTextCell(tr, name, "text-left");
+          const actions = appendTextCell(tr, "", "table-actions");
+          actions.append(
+            makeTableAction("Edit", "", () => openTableEditor(category, { name })),
+            makeTableAction("Hapus", "del", () => deleteReference(category, name)),
+          );
+        });
+      }
+
+      function renderManagementTables(data) {
+        const kkoBody = document.getElementById("kkoBody");
+        kkoBody.replaceChildren();
+        data.kko.forEach((item) => {
+          const row = kkoBody.insertRow();
+          appendTextCell(row, item.level);
+          appendTextCell(row, item.tingkatan_kognitif, "text-left");
+          appendTextCell(row, item.kko, "text-left");
+          const actions = appendTextCell(row, "", "table-actions");
+          actions.append(
+            makeTableAction("Edit", "", () => openTableEditor("kko", item)),
+            makeTableAction("Hapus", "del", () => deleteKko(item)),
+          );
+        });
+        if (!data.kko.length) {
+          const row = kkoBody.insertRow();
+          appendTextCell(row, "Belum ada KKO.", "text-left").colSpan = 4;
+        }
+        setTableCount("kkoCount", data.kko.length);
+
+        renderListTable("konteksBody", data.konteks, "konteks");
+        setTableCount("konteksCount", data.konteks.length);
+        renderListTable("jenisSoalBody", data.jenis_soal, "jenis_soal");
+        setTableCount("jenisSoalCount", data.jenis_soal.length);
+
+        const opsiBody = document.getElementById("opsiBody");
+        opsiBody.replaceChildren();
+        [
+          { id: "answer", name: "Kunci", values: data.dropdown_options.answer },
+          { id: "distractors", name: "Pengecoh", values: data.dropdown_options.distractors },
+        ].forEach((item) => {
+          const row = opsiBody.insertRow();
+          appendTextCell(row, item.name, "text-left");
+          appendTextCell(row, item.values.join(", "), "text-left");
+          const actions = appendTextCell(row, "", "table-actions");
+          actions.append(makeTableAction("Edit", "", () => openTableEditor("opsi", item)));
+        });
+        setTableCount("opsiCount", 2);
+
+        const transaksiBody = document.getElementById("transaksiBody");
+        transaksiBody.replaceChildren();
+
+        // Helper to parse transaksi details (may be JSON or legacy string)
+        function parseTransaksiDetails(details) {
+          try {
+            return JSON.parse(details);
+          } catch {
+            // Legacy format - return empty object
+            return {};
+          }
+        }
+
+        data.transaksi.forEach((item) => {
+          const d = parseTransaksiDetails(item.details);
+          const row = transaksiBody.insertRow();
+          appendTextCell(row, item.event);
+          appendTextCell(row, d.kurikulum || "");
+          appendTextCell(row, d.jenjang || "");
+          appendTextCell(row, d.kelas_fase || "");
+          appendTextCell(row, d.mata_pelajaran || "");
+          appendTextCell(row, d.elemen || "");
+          appendTextCell(row, d.sub_elemen || "");
+          appendTextCell(row, d.capaian_pembelajaran || "");
+          appendTextCell(row, d.level_kognitif || "");
+          appendTextCell(row, d.kko || "");
+          appendTextCell(row, d.konteks || "");
+          appendTextCell(row, d.jenis_soal || "");
+          appendTextCell(row, d.stimulus || "", "text-left");
+          appendTextCell(row, d.gambar_grafik_tabel || "");
+          appendTextCell(row, d.jumlah_kata || "");
+          appendTextCell(row, d.pokok_soal || "", "text-left");
+          appendTextCell(row, d.kunci || "");
+          appendTextCell(row, d.pengecoh || "");
+          appendTextCell(row, d.penjelasan || "", "text-left");
+          appendTextCell(row, d.indikator || "", "text-left");
+          appendTextCell(row, item.actor || "");
+          appendTextCell(row, item.created_at || "");
+        });
+        if (!data.transaksi.length) {
+          const row = transaksiBody.insertRow();
+          appendTextCell(row, "Belum ada transaksi.", "text-left").colSpan = 22;
+        }
+        setTableCount("transaksiCount", data.transaksi.length);
+      }
+
+      async function loadManagementTables() {
+        try {
+          const data = await apiJson("/api/database/tables");
+          renderManagementTables(data);
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      }
+
+      function openTableEditor(table, row = null) {
+        activeTable = table;
+        const definition = tableEditorDefinitions[table];
+        const rowLabel = row?.name ? `: ${row.name}` : "";
+        tableModalTitle.textContent = `${row ? "Edit" : "Tambah"} ${definition.title}${rowLabel}`;
+        tableRecordId.value = row?.id || "";
+        tableOldName.value = row?.name || "";
+        saveTableBtn.textContent =
+          table === "opsi" ? "Simpan pilihan dropdown" : "Simpan ke Excel & Database";
+        tableFormFields.replaceChildren();
+        definition.fields.forEach((field) => {
+          const wrapper = document.createElement("div");
+          wrapper.className = "modal-field";
+          if (field.type === "textarea") wrapper.classList.add("full");
+          const inputId = `table-field-${field.key}`;
+          const label = document.createElement("label");
+          label.htmlFor = inputId;
+          label.textContent = field.label;
+          let control;
+          if (field.type === "textarea") {
+            control = document.createElement("textarea");
+            control.rows = 5;
+            control.value = (row?.[field.key] || []).join("\n");
+          } else if (field.type === "select") {
+            control = document.createElement("select");
+            field.options.forEach((option) => {
+              control.add(new Option(option || "Pilih...", option));
+            });
+            control.value = row?.[field.key] || (field.key === "distractors" ? "3" : "");
+          } else {
+            control = document.createElement("input");
+            control.type = "text";
+            control.value = row?.[field.key] || "";
+          }
+          control.id = inputId;
+          control.name = field.key;
+          control.required = Boolean(field.required);
+          wrapper.append(label, control);
+          tableFormFields.appendChild(wrapper);
+        });
+        tableModal.classList.add("open");
+        tableFormFields.querySelector("input, textarea, select")?.focus();
+      }
+
+      function closeTableEditor() {
+        tableModal.classList.remove("open");
+      }
+
+      async function deleteReference(category, name) {
+        if (!confirm(`Hapus "${name}" dari ${tableEditorDefinitions[category].title}?`)) return;
+        try {
+          await apiJson(`/api/database/reference/${category}`, {
+            method: "DELETE",
+            body: JSON.stringify({ name }),
+          });
+          setStatus("Item dan sheet Excel berhasil diperbarui.");
+          await loadManagementTables();
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      }
+
+      async function deleteKko(item) {
+        if (!confirm(`Hapus KKO "${item.kko}" (${item.level})?`)) return;
+        try {
+          await apiJson(`/api/database/kko/${item.id}`, { method: "DELETE" });
+          setStatus("KKO dan sheet Excel berhasil diperbarui.");
+          await loadManagementTables();
+        } catch (err) {
+          setStatus(err.message, true);
+        }
+      }
+
+      tableForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const payload = Object.fromEntries(new FormData(tableForm).entries());
+        const url = activeTable === "opsi"
+          ? `/api/database/form-dropdown-options/${tableRecordId.value}`
+          : activeTable === "kko"
+            ? tableRecordId.value
+              ? `/api/database/kko/${tableRecordId.value}`
+              : "/api/database/kko"
+            : `/api/database/reference/${activeTable}`;
+        const isEditing = activeTable === "opsi" || Boolean(tableRecordId.value || tableOldName.value);
+        const method = isEditing
+          ? "PUT"
+          : "POST";
+        if (activeTable === "opsi") {
+          payload.values = String(payload.values || "").split(/\r?\n/).map((value) => value.trim()).filter(Boolean);
+        }
+        if (activeTable !== "opsi" && activeTable !== "kko" && method === "PUT") {
+          payload.old_name = tableOldName.value;
+        }
+
+        saveTableBtn.disabled = true;
+        saveTableBtn.textContent = "Menyimpan...";
+        try {
+          await apiJson(url, { method, body: JSON.stringify(payload) });
+          closeTableEditor();
+          setStatus(
+            activeTable === "opsi"
+              ? "Pilihan dropdown berhasil disimpan."
+              : "Data berhasil disimpan ke database dan Excel.",
+          );
+          await loadManagementTables();
+        } catch (err) {
+          setStatus(err.message, true);
+        } finally {
+          saveTableBtn.disabled = false;
+          saveTableBtn.textContent =
+            activeTable === "opsi" ? "Simpan pilihan dropdown" : "Simpan ke Excel & Database";
+        }
+      });
+
       function openModal(row = null) {
         if (row) {
           modalTitle.textContent = "Edit Item Database";
@@ -835,6 +1326,7 @@
           await apiJson(`/api/kurikulum/rows/${row.id}`, { method: "DELETE" });
           setStatus("Baris berhasil dihapus dari database dan final kurikulum merdeka.xlsx.");
           await loadRows(currentPage);
+          await loadManagementTables();
         } catch (err) {
           setStatus(err.message, true);
         }
@@ -875,6 +1367,7 @@
           closeModal();
           await loadJenjangOptions();
           await loadRows(id !== "" ? currentPage : totalPages);
+          await loadManagementTables();
         } catch (err) {
           setStatus(err.message, true);
         } finally {
@@ -889,6 +1382,19 @@
       document.getElementById("cancelModalBtn").addEventListener("click", closeModal);
       itemModal.addEventListener("click", (e) => {
         if (e.target === itemModal) closeModal();
+      });
+      document.querySelectorAll("[data-add-table]").forEach((button) => {
+        button.addEventListener("click", () => openTableEditor(button.dataset.addTable));
+      });
+      document.getElementById("closeTableModalBtn").addEventListener("click", closeTableEditor);
+      document.getElementById("cancelTableModalBtn").addEventListener("click", closeTableEditor);
+      tableModal.addEventListener("click", (event) => {
+        if (event.target === tableModal) closeTableEditor();
+      });
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && tableModal.classList.contains("open")) {
+          closeTableEditor();
+        }
       });
 
       filterJenjang.addEventListener("change", async () => {
@@ -913,6 +1419,7 @@
       });
 
       loadJenjangOptions().then(() => loadRows(1));
+      loadManagementTables();
 
 </script>
 

@@ -17,10 +17,12 @@ from excel_db_manager import (
     add_kurikulum_row,
     update_kurikulum_row,
     delete_kurikulum_row,
+    sync_excel_sheets,
 )
 
 ROOT = Path(__file__).resolve().parent
 DB_PATH = ROOT / "soal_ai.db"
+EXCEL_WORKBOOK_PATH = ROOT / "final kurikulum merdeka.xlsx"
 app = Flask(__name__)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.secret_key = os.environ.get("SECRET_KEY") or os.urandom(24)
@@ -52,7 +54,7 @@ Talisman(
 limiter = Limiter(
     get_remote_address,
     app=app,
-    default_limits=["200 per day", "50 per hour"],
+    default_limits=["5000 per day", "500 per hour"],
     storage_uri="memory://",
 )
 
@@ -135,6 +137,11 @@ SEED = {
     "tipe_soal": ["Konseptual", "Prosedural", "Kontekstual", "HOTS"]
 }
 
+FORM_DROPDOWN_DEFAULTS = {
+    "answer": ["A", "B", "C", "D"],
+    "distractors": ["1", "2", "3", "4"],
+}
+
 def connect():
     db = sqlite3.connect(DB_PATH)
     db.row_factory = sqlite3.Row
@@ -152,6 +159,13 @@ def init_db():
             level_kognitif TEXT, konteks TEXT, jenis_soal TEXT, tipe_soal TEXT,
             indikator TEXT, stimulus TEXT, pokok_soal TEXT, options_json TEXT,
             answer TEXT, distractors INTEGER, explanation TEXT, body TEXT)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS form_dropdown_options (
+            field TEXT PRIMARY KEY, choices_json TEXT NOT NULL)""")
+        for field, choices in FORM_DROPDOWN_DEFAULTS.items():
+            db.execute(
+                "INSERT OR IGNORE INTO form_dropdown_options(field, choices_json) VALUES (?, ?)",
+                (field, json.dumps(choices)),
+            )
         existing = {row[1] for row in db.execute("PRAGMA table_info(questions)").fetchall()}
         for column in ("jenjang", "mata_pelajaran", "kelas", "kurikulum"):
             if column not in existing:
@@ -191,6 +205,15 @@ def init_db():
             path TEXT,
             accessed_at TEXT DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(user_id) REFERENCES users(id)
+        )""")
+        db.execute("""CREATE TABLE IF NOT EXISTS database_transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event TEXT NOT NULL,
+            table_name TEXT NOT NULL,
+            record_id TEXT,
+            details TEXT NOT NULL DEFAULT '',
+            actor TEXT NOT NULL DEFAULT '',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
         )""")
         admin = db.execute("SELECT id FROM users WHERE username = 'admin'").fetchone()
         if not admin:
@@ -309,7 +332,16 @@ def update_settings():
 @app.get("/api/taxonomy")
 def get_taxonomy():
     with connect() as db:
-        rows = db.execute("SELECT id,category,name,parent_id FROM taxonomy ORDER BY category,name").fetchall()
+        rows = db.execute(
+            """SELECT t.id, t.category, t.name, t.parent_id
+               FROM taxonomy AS t
+               JOIN (
+                   SELECT MIN(id) AS id
+                   FROM taxonomy
+                   GROUP BY category, name
+               ) AS unique_items ON unique_items.id = t.id
+               ORDER BY t.category, t.name"""
+        ).fetchall()
     data = {}
     for row in rows:
         data.setdefault(row["category"], []).append(dict(row))
@@ -346,6 +378,9 @@ def add_taxonomy():
             cur = db.execute("INSERT INTO taxonomy(category,name,parent_id) VALUES(?,?,?)",
                              (category, name, parent_id))
             item = {"id": cur.lastrowid, "category": category, "name": name, "parent_id": parent_id}
+        _record_database_transaction("Tambah", category, item["id"], name)
+        if category in DATABASE_REFERENCE_CATEGORIES:
+            _sync_management_workbook({DATABASE_REFERENCE_CATEGORIES[category][1], "Transaksi"})
         return jsonify(item), 201
     except sqlite3.IntegrityError:
         return jsonify(error="Item tersebut sudah ada."), 409
@@ -358,7 +393,470 @@ def delete_taxonomy(item_id):
         if not row:
             return jsonify(error="Item tidak ditemukan."), 404
         db.execute("DELETE FROM taxonomy WHERE id=?", (item_id,))
+    _record_database_transaction("Hapus", "taxonomy", item_id, f"Item taksonomi #{item_id}")
+    _sync_management_workbook({"Konteks", "Jenis Soal", "Transaksi"})
     return jsonify(ok=True)
+
+
+DATABASE_REFERENCE_CATEGORIES = {
+    "konteks": ("konteks", "Konteks"),
+    "jenis_soal": ("jenis_soal", "Jenis Soal"),
+}
+
+
+def _database_admin_error():
+    if not session.get("user_id"):
+        return jsonify(error="Login diperlukan."), 401
+    if session.get("role") != "admin":
+        return jsonify(error="Akses admin diperlukan."), 403
+    return None
+
+
+def _management_sheet_data():
+    with connect() as db:
+        materials = db.execute(
+            """SELECT TRIM(elemen) AS materi, COUNT(*) AS cp_count
+               FROM kurikulum_merdeka
+               WHERE elemen IS NOT NULL AND TRIM(elemen) != '' AND TRIM(elemen) != '-'
+               GROUP BY TRIM(elemen) ORDER BY TRIM(elemen)"""
+        ).fetchall()
+        kko = db.execute(
+            """SELECT id, level, tingkatan_kognitif, kko
+               FROM daftar_kko WHERE level != 'Level' ORDER BY level, kko"""
+        ).fetchall()
+        contexts = db.execute(
+            "SELECT DISTINCT name FROM taxonomy WHERE category='konteks' AND TRIM(name) != '' ORDER BY name"
+        ).fetchall()
+        question_types = db.execute(
+            "SELECT DISTINCT name FROM taxonomy WHERE category='jenis_soal' AND TRIM(name) != '' ORDER BY name"
+        ).fetchall()
+        dropdown_options = {
+            row["field"]: json.loads(row["choices_json"])
+            for row in db.execute(
+                "SELECT field, choices_json FROM form_dropdown_options ORDER BY field"
+            ).fetchall()
+        }
+        questions = db.execute(
+            """SELECT id, created_at, jenjang, mata_pelajaran, kelas, kurikulum, materi, submateri, kompetensi, subkompetensi, level_kognitif, konteks, jenis_soal, tipe_soal, indikator, stimulus, pokok_soal, options_json, answer, distractors, explanation, body
+               FROM questions ORDER BY id DESC"""
+        ).fetchall()
+        transactions = db.execute(
+            """SELECT event, table_name, record_id, details, actor, created_at
+               FROM database_transactions ORDER BY id DESC LIMIT 300"""
+        ).fetchall()
+
+    options_keys = []
+    saved_question_transactions = []
+    for row in questions:
+        item = dict(row)
+        item["options"] = json.loads(item.pop("options_json") or "[]")
+        options_keys.append(item)
+        # Build full transaksi details for saved questions matching Excel columns
+        transaksi_details = {
+            "kurikulum": item.get("kurikulum", ""),
+            "jenjang": item.get("jenjang", ""),
+            "kelas_fase": item.get("kelas", ""),
+            "mata_pelajaran": item.get("mata_pelajaran", ""),
+            "elemen": item.get("materi", ""),
+            "sub_elemen": item.get("submateri", ""),
+            "capaian_pembelajaran": item.get("kompetensi", ""),
+            "level_kognitif": item.get("level_kognitif", ""),
+            "kko": item.get("kko", ""),
+            "konteks": item.get("konteks", ""),
+            "jenis_soal": item.get("jenis_soal", ""),
+            "stimulus": item.get("stimulus", ""),
+            "gambar_grafik_tabel": "",
+            "jumlah_kata": "",
+            "pokok_soal": item.get("pokok_soal", ""),
+            "kunci": item.get("answer", ""),
+            "pengecoh": item.get("distractors", 3),
+            "penjelasan": item.get("explanation", ""),
+            "indikator": item.get("indikator", "")
+        }
+        saved_question_transactions.append({
+            "event": "Simpan soal",
+            "table_name": "questions",
+            "record_id": str(item["id"]),
+            "details": json.dumps(transaksi_details, ensure_ascii=False),
+            "actor": "",
+            "created_at": item["created_at"] or "",
+        })
+
+    combined_transactions = [dict(row) for row in transactions] + saved_question_transactions
+    combined_transactions.sort(key=lambda row: row["created_at"], reverse=True)
+
+    return {
+        "materi": [dict(row) for row in materials],
+        "kko": [dict(row) for row in kko],
+        "konteks": [dict(row) for row in contexts],
+        "jenis_soal": [dict(row) for row in question_types],
+        "dropdown_options": dropdown_options,
+        "opsi_kunci": options_keys,
+        "transaksi": combined_transactions[:500],
+    }
+
+
+def _parse_transaksi_details(details):
+    """Parse transaksi details JSON, return empty dict on failure."""
+    if not details or not details.startswith("{"):
+        return {}
+    try:
+        return json.loads(details)
+    except json.JSONDecodeError:
+        return {}
+
+
+def _sync_management_workbook(sheet_names=None):
+    data = _management_sheet_data()
+    sheets = {
+        "Materi": (
+            ["Materi / Elemen", "Jumlah Capaian Pembelajaran"],
+            [[row["materi"], row["cp_count"]] for row in data["materi"]],
+        ),
+        "Level Kognitif & KKO": (
+            ["ID", "Level", "Tingkatan Kognitif", "KKO"],
+            [[row["id"], row["level"], row["tingkatan_kognitif"], row["kko"]] for row in data["kko"]],
+        ),
+        "Konteks": (["Konteks"], [[row["name"]] for row in data["konteks"]]),
+        "Jenis Soal": (["Jenis Soal"], [[row["name"]] for row in data["jenis_soal"]]),
+        "Opsi & Kunci": (
+            ["ID Soal", "Opsi (JSON)", "Kunci", "Pengecoh"],
+            [[row["id"], json.dumps(row["options"], ensure_ascii=False), row["answer"], row["distractors"]]
+             for row in data["opsi_kunci"]],
+        ),
+        "Transaksi": (
+            [
+                "Jenis", "Kurikulum", "Jenjang", "Kelas/Fase", "Mata Pelajaran",
+                "Elemen", "Sub Elemen", "Capaian Pembelajaran (CP)", "Level Kognitif",
+                "KKO", "Konteks", "Jenis Soal", "Stimulus", "Gambar/Grafik/Tabel",
+                "Jumlah Kata", "Pokok Soal", "Kunci", "Pengecoh", "Penjelasan",
+                "Indikator", "Pengguna", "Waktu"
+            ],
+            [
+                [
+                    row["event"],
+                    d.get("kurikulum", ""),
+                    d.get("jenjang", ""),
+                    d.get("kelas_fase", ""),
+                    d.get("mata_pelajaran", ""),
+                    d.get("elemen", ""),
+                    d.get("sub_elemen", ""),
+                    d.get("capaian_pembelajaran", ""),
+                    d.get("level_kognitif", ""),
+                    d.get("kko", ""),
+                    d.get("konteks", ""),
+                    d.get("jenis_soal", ""),
+                    d.get("stimulus", ""),
+                    d.get("gambar_grafik_tabel", ""),
+                    d.get("jumlah_kata", ""),
+                    d.get("pokok_soal", ""),
+                    d.get("kunci", ""),
+                    d.get("pengecoh", ""),
+                    d.get("penjelasan", ""),
+                    d.get("indikator", ""),
+                    row["actor"],
+                    row["created_at"]
+                ]
+                for row in data["transaksi"]
+                for d in [_parse_transaksi_details(row["details"])]
+            ],
+        ),
+    }
+    if sheet_names is not None:
+        sheets = {name: sheet for name, sheet in sheets.items() if name in sheet_names}
+    sync_excel_sheets(sheets, EXCEL_WORKBOOK_PATH)
+    return data
+
+
+def _record_database_transaction(event, table_name, record_id, details):
+    with connect() as db:
+        db.execute(
+            """INSERT INTO database_transactions(event, table_name, record_id, details, actor)
+               VALUES (?, ?, ?, ?, ?)""",
+            (event, table_name, str(record_id or ""), str(details or ""),
+             session.get("username", "")),
+        )
+
+
+@app.get("/api/database/tables")
+def get_database_tables():
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    try:
+        data = _sync_management_workbook()
+        return jsonify(data)
+    except (OSError, sqlite3.Error, json.JSONDecodeError) as e:
+        app.logger.exception("Failed to load integrated database tables")
+        return jsonify(error=f"Gagal memuat tabel terintegrasi: {e}"), 500
+
+
+@app.get("/api/form-dropdown-options")
+def get_form_dropdown_options():
+    try:
+        with connect() as db:
+            options = {
+                row["field"]: json.loads(row["choices_json"])
+                for row in db.execute(
+                    "SELECT field, choices_json FROM form_dropdown_options"
+                ).fetchall()
+            }
+        return jsonify(options)
+    except (sqlite3.Error, json.JSONDecodeError) as e:
+        app.logger.exception("Failed to load form dropdown options")
+        return jsonify(error=f"Gagal memuat pilihan dropdown: {e}"), 500
+
+
+@app.put("/api/database/form-dropdown-options/<field>")
+def update_form_dropdown_options(field):
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    if field not in FORM_DROPDOWN_DEFAULTS:
+        return jsonify(error="Dropdown tidak dikenal."), 404
+
+    payload = request.get_json(silent=True)
+    choices = payload.get("values") if isinstance(payload, dict) else None
+    allowed_choices = set(FORM_DROPDOWN_DEFAULTS[field])
+    if (
+        not isinstance(choices, list)
+        or not choices
+        or any(not isinstance(value, str) or value not in allowed_choices for value in choices)
+        or len(set(choices)) != len(choices)
+    ):
+        allowed = ", ".join(FORM_DROPDOWN_DEFAULTS[field])
+        return jsonify(error=f"Pilihan harus unik dan berasal dari nilai yang didukung: {allowed}."), 400
+
+    try:
+        with connect() as db:
+            db.execute(
+                "UPDATE form_dropdown_options SET choices_json=? WHERE field=?",
+                (json.dumps(choices), field),
+            )
+        _record_database_transaction(
+            "Edit pilihan dropdown",
+            "form_dropdown_options",
+            field,
+            ", ".join(choices),
+        )
+        return jsonify(ok=True, field=field, values=choices)
+    except sqlite3.Error as e:
+        app.logger.exception("Failed to update form dropdown options")
+        return jsonify(error=f"Gagal menyimpan pilihan dropdown: {e}"), 500
+
+
+@app.post("/api/database/reference/<category>")
+def add_database_reference(category):
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    if category not in DATABASE_REFERENCE_CATEGORIES:
+        return jsonify(error="Kategori tabel tidak valid."), 400
+    payload = request.get_json(silent=True)
+    name = str(payload.get("name", "") if isinstance(payload, dict) else "").strip()
+    if not name or len(name) > 120:
+        return jsonify(error="Nama wajib diisi dan maksimal 120 karakter."), 400
+    taxonomy_category, sheet_name = DATABASE_REFERENCE_CATEGORIES[category]
+    try:
+        with connect() as db:
+            if db.execute(
+                "SELECT 1 FROM taxonomy WHERE category=? AND name=? LIMIT 1",
+                (taxonomy_category, name),
+            ).fetchone():
+                return jsonify(error="Item tersebut sudah ada."), 409
+            cursor = db.execute(
+                "INSERT INTO taxonomy(category, name, parent_id) VALUES (?, ?, NULL)",
+                (taxonomy_category, name),
+            )
+            item_id = cursor.lastrowid
+        _record_database_transaction("Tambah", taxonomy_category, item_id, name)
+        _sync_management_workbook({sheet_name, "Transaksi"})
+        return jsonify(id=item_id, name=name), 201
+    except (OSError, sqlite3.Error) as e:
+        app.logger.exception("Failed to add integrated reference")
+        return jsonify(error=f"Gagal menyimpan item: {e}"), 500
+
+
+@app.put("/api/database/reference/<category>")
+def update_database_reference(category):
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    if category not in DATABASE_REFERENCE_CATEGORIES:
+        return jsonify(error="Kategori tabel tidak valid."), 400
+    payload = request.get_json(silent=True)
+    old_name = str(payload.get("old_name", "") if isinstance(payload, dict) else "").strip()
+    name = str(payload.get("name", "") if isinstance(payload, dict) else "").strip()
+    if not old_name or not name or len(name) > 120:
+        return jsonify(error="Nama lama dan nama baru wajib diisi (maksimal 120 karakter)."), 400
+    taxonomy_category, sheet_name = DATABASE_REFERENCE_CATEGORIES[category]
+    try:
+        with connect() as db:
+            if not db.execute(
+                "SELECT 1 FROM taxonomy WHERE category=? AND name=? LIMIT 1",
+                (taxonomy_category, old_name),
+            ).fetchone():
+                return jsonify(error="Item tidak ditemukan."), 404
+            if name != old_name and db.execute(
+                "SELECT 1 FROM taxonomy WHERE category=? AND name=? LIMIT 1",
+                (taxonomy_category, name),
+            ).fetchone():
+                return jsonify(error="Item dengan nama tersebut sudah ada."), 409
+            db.execute(
+                "UPDATE taxonomy SET name=? WHERE category=? AND name=?",
+                (name, taxonomy_category, old_name),
+            )
+        _record_database_transaction("Edit", taxonomy_category, old_name, f"{old_name} -> {name}")
+        _sync_management_workbook({sheet_name, "Transaksi"})
+        return jsonify(ok=True, name=name)
+    except (OSError, sqlite3.Error) as e:
+        app.logger.exception("Failed to update integrated reference")
+        return jsonify(error=f"Gagal memperbarui item: {e}"), 500
+
+
+@app.delete("/api/database/reference/<category>")
+def delete_database_reference(category):
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    if category not in DATABASE_REFERENCE_CATEGORIES:
+        return jsonify(error="Kategori tabel tidak valid."), 400
+    payload = request.get_json(silent=True)
+    name = str(payload.get("name", "") if isinstance(payload, dict) else "").strip()
+    if not name:
+        return jsonify(error="Nama item wajib diisi."), 400
+    taxonomy_category, sheet_name = DATABASE_REFERENCE_CATEGORIES[category]
+    try:
+        with connect() as db:
+            cursor = db.execute(
+                "DELETE FROM taxonomy WHERE category=? AND name=?",
+                (taxonomy_category, name),
+            )
+            if not cursor.rowcount:
+                return jsonify(error="Item tidak ditemukan."), 404
+        _record_database_transaction("Hapus", taxonomy_category, name, name)
+        _sync_management_workbook({sheet_name, "Transaksi"})
+        return jsonify(ok=True)
+    except (OSError, sqlite3.Error) as e:
+        app.logger.exception("Failed to delete integrated reference")
+        return jsonify(error=f"Gagal menghapus item: {e}"), 500
+
+
+@app.post("/api/database/kko")
+def add_database_kko():
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    payload = request.get_json(silent=True)
+    item = payload if isinstance(payload, dict) else {}
+    level = str(item.get("level", "")).strip().upper()
+    tingkatan = str(item.get("tingkatan_kognitif", "")).strip()
+    kko = str(item.get("kko", "")).strip()
+    if level not in {f"C{i}" for i in range(1, 7)} or not tingkatan or not kko:
+        return jsonify(error="Level C1–C6, tingkatan kognitif, dan KKO wajib diisi."), 400
+    try:
+        with connect() as db:
+            cursor = db.execute(
+                "INSERT INTO daftar_kko(level, tingkatan_kognitif, kko) VALUES (?, ?, ?)",
+                (level, tingkatan, kko),
+            )
+            item_id = cursor.lastrowid
+        _record_database_transaction("Tambah", "daftar_kko", item_id, f"{level}: {kko}")
+        _sync_management_workbook({"Level Kognitif & KKO", "Transaksi"})
+        return jsonify(id=item_id, level=level, tingkatan_kognitif=tingkatan, kko=kko), 201
+    except (OSError, sqlite3.Error) as e:
+        app.logger.exception("Failed to add integrated KKO")
+        return jsonify(error=f"Gagal menyimpan KKO: {e}"), 500
+
+
+@app.put("/api/database/kko/<int:item_id>")
+def update_database_kko(item_id):
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    payload = request.get_json(silent=True)
+    item = payload if isinstance(payload, dict) else {}
+    level = str(item.get("level", "")).strip().upper()
+    tingkatan = str(item.get("tingkatan_kognitif", "")).strip()
+    kko = str(item.get("kko", "")).strip()
+    if level not in {f"C{i}" for i in range(1, 7)} or not tingkatan or not kko:
+        return jsonify(error="Level C1–C6, tingkatan kognitif, dan KKO wajib diisi."), 400
+    try:
+        with connect() as db:
+            cursor = db.execute(
+                """UPDATE daftar_kko SET level=?, tingkatan_kognitif=?, kko=?
+                   WHERE id=?""",
+                (level, tingkatan, kko, item_id),
+            )
+            if not cursor.rowcount:
+                return jsonify(error="Item KKO tidak ditemukan."), 404
+        _record_database_transaction("Edit", "daftar_kko", item_id, f"{level}: {kko}")
+        _sync_management_workbook({"Level Kognitif & KKO", "Transaksi"})
+        return jsonify(ok=True)
+    except (OSError, sqlite3.Error) as e:
+        app.logger.exception("Failed to update integrated KKO")
+        return jsonify(error=f"Gagal memperbarui KKO: {e}"), 500
+
+
+@app.delete("/api/database/kko/<int:item_id>")
+def delete_database_kko(item_id):
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    try:
+        with connect() as db:
+            item = db.execute("SELECT level, kko FROM daftar_kko WHERE id=?", (item_id,)).fetchone()
+            if not item:
+                return jsonify(error="Item KKO tidak ditemukan."), 404
+            db.execute("DELETE FROM daftar_kko WHERE id=?", (item_id,))
+        _record_database_transaction("Hapus", "daftar_kko", item_id, f"{item['level']}: {item['kko']}")
+        _sync_management_workbook({"Level Kognitif & KKO", "Transaksi"})
+        return jsonify(ok=True)
+    except (OSError, sqlite3.Error) as e:
+        app.logger.exception("Failed to delete integrated KKO")
+        return jsonify(error=f"Gagal menghapus KKO: {e}"), 500
+
+
+@app.put("/api/database/questions/<int:question_id>/options")
+def update_database_question_options(question_id):
+    auth_error = _database_admin_error()
+    if auth_error:
+        return auth_error
+    payload = request.get_json(silent=True)
+    item = payload if isinstance(payload, dict) else {}
+    options = item.get("options")
+    answer = str(item.get("answer", "")).strip().upper()
+    distractors = item.get("distractors")
+    if (
+        not isinstance(options, list)
+        or len(options) > 4
+        or any(not isinstance(option, str) or not option.strip() for option in options)
+    ):
+        return jsonify(error="Opsi harus berupa maksimal 4 teks yang tidak kosong."), 400
+    if isinstance(distractors, bool) or not isinstance(distractors, int) or distractors not in {1, 2, 3, 4}:
+        return jsonify(error="Jumlah pengecoh harus berupa angka antara 1 dan 4."), 400
+    if answer and (answer not in "ABCD" or ord(answer) - ord("A") >= len(options)):
+        return jsonify(error="Kunci harus menunjuk opsi yang tersedia (A–D)."), 400
+    try:
+        with connect() as db:
+            cursor = db.execute(
+                "UPDATE questions SET options_json=?, answer=?, distractors=? WHERE id=?",
+                (json.dumps([option.strip() for option in options], ensure_ascii=False), answer, distractors, question_id),
+            )
+            if not cursor.rowcount:
+                return jsonify(error="Soal tidak ditemukan."), 404
+        _record_database_transaction(
+            "Edit opsi/kunci/pengecoh",
+            "questions",
+            question_id,
+            f"{len(options)} opsi; kunci {answer or 'kosong'}; pengecoh {distractors}",
+        )
+        _sync_management_workbook({"Opsi & Kunci", "Transaksi"})
+        return jsonify(ok=True)
+    except (OSError, sqlite3.Error, json.JSONDecodeError) as e:
+        app.logger.exception("Failed to update integrated question options and distractors")
+        return jsonify(error=f"Gagal memperbarui opsi, kunci, dan pengecoh: {e}"), 500
+
 
 # ==========================================================
 # ENDPOINT DATA KURIKULUM MERDEKA & TAKSONOMI BLOOM (EXCEL)
@@ -549,6 +1047,8 @@ def create_kurikulum_row():
     try:
         item = add_kurikulum_row(data, db_path=DB_PATH)
         sync_taxonomy_from_kurikulum(DB_PATH)
+        _record_database_transaction("Tambah", "kurikulum_merdeka", item["id"], item["elemen"])
+        _sync_management_workbook({"Materi", "Transaksi"})
         return jsonify(ok=True, item=item), 201
     except Exception as e:
         return jsonify(error=f"Gagal menambah data: {str(e)}"), 500
@@ -564,6 +1064,8 @@ def edit_kurikulum_row(row_id):
         if item is None:
             return jsonify(error="Data tidak ditemukan."), 404
         sync_taxonomy_from_kurikulum(DB_PATH)
+        _record_database_transaction("Edit", "kurikulum_merdeka", row_id, item["elemen"])
+        _sync_management_workbook({"Materi", "Transaksi"})
         return jsonify(ok=True, item=item)
     except Exception as e:
         return jsonify(error=f"Gagal memperbarui data: {str(e)}"), 500
@@ -576,6 +1078,8 @@ def remove_kurikulum_row(row_id):
         if not deleted:
             return jsonify(error="Data tidak ditemukan."), 404
         sync_taxonomy_from_kurikulum(DB_PATH)
+        _record_database_transaction("Hapus", "kurikulum_merdeka", row_id, "Baris kurikulum")
+        _sync_management_workbook({"Materi", "Transaksi"})
         return jsonify(ok=True)
     except Exception as e:
         return jsonify(error=f"Gagal menghapus data: {str(e)}"), 500
@@ -610,6 +1114,8 @@ def import_excel():
         if not ok:
             return jsonify(error=message), 400
         sync_taxonomy_from_kurikulum(DB_PATH)
+        _record_database_transaction("Impor", "Excel", filename, message)
+        _sync_management_workbook()
         return jsonify(ok=True, message=message)
     except Exception as e:
         return jsonify(error=f"Gagal mengimpor Excel: {str(e)}"), 500
@@ -732,14 +1238,44 @@ def generate():
         jumlah_kata = int(p.get("jumlah_kata", 200))
     except (TypeError, ValueError):
         return jsonify(error="Jumlah kata harus berupa angka antara 1 dan 5000."), 400
-    if isinstance(p.get("jumlah_kata", 200), bool) or not 1 <= jumlah_kata <= 1000:
-        return jsonify(error="Jumlah kata harus berupa angka antara 1 dan 1000."), 400
+    if isinstance(p.get("jumlah_kata", 200), bool) or not 1 <= jumlah_kata <= 5000:
+        return jsonify(error="Jumlah kata harus berupa angka antara 1 dan 5000."), 400
     p["jumlah_kata"] = jumlah_kata
 
     required = ["materi", "kompetensi", "subkompetensi", "level_kognitif", "indikator"]
     missing = [x for x in required if not str(p.get(x, "")).strip()]
     if missing:
         return jsonify(error="Lengkapi bidang wajib: " + ", ".join(missing)), 400
+
+    # Record transaction for generate attempt with input parameters (before AI call)
+    # This captures the user's activity on the homepage regardless of AI success/failure
+    transaksi_details = {
+        "kurikulum": p.get("kurikulum", ""),
+        "jenjang": p.get("jenjang", ""),
+        "kelas_fase": p.get("kelas", ""),
+        "mata_pelajaran": p.get("mata_pelajaran", ""),
+        "elemen": p.get("materi", ""),
+        "sub_elemen": p.get("submateri", ""),
+        "capaian_pembelajaran": p.get("kompetensi", ""),
+        "level_kognitif": p.get("level_kognitif", ""),
+        "kko": p.get("kko", ""),
+        "konteks": p.get("konteks", ""),
+        "jenis_soal": p.get("jenis_soal", ""),
+        "stimulus": "",  # Will be filled after AI generation
+        "gambar_grafik_tabel": ", ".join(filter(None, [
+            "Gambar" if p.get("hasImage") else "",
+            "Grafik" if p.get("hasGraph") else "",
+            "Tabel" if p.get("hasTable") else ""
+        ])),
+        "jumlah_kata": p.get("jumlah_kata", 200),
+        "pokok_soal": "",  # Will be filled after AI generation
+        "kunci": "",       # Will be filled after AI generation
+        "pengecoh": p.get("distractors", 3),
+        "penjelasan": "",  # Will be filled after AI generation
+        "indikator": p.get("indikator", "")
+    }
+    _record_database_transaction("Generate Attempt", "questions", 0, json.dumps(transaksi_details, ensure_ascii=False))
+    _sync_management_workbook({"Transaksi"})
 
     config = get_config()
     api_key = config["api_key"]
@@ -817,6 +1353,35 @@ def save_question():
         cur = db.execute("""INSERT INTO questions
         (jenjang,mata_pelajaran,kelas,kurikulum,materi,submateri,kompetensi,subkompetensi,level_kognitif,konteks,jenis_soal,tipe_soal,indikator,stimulus,pokok_soal,answer,explanation,body,options_json,distractors)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", (*vals, opts, int(p.get("distractors", 3) or 3)))
+
+    # Record transaction with full form data matching Excel columns
+    transaksi_details = {
+        "kurikulum": p.get("kurikulum", ""),
+        "jenjang": p.get("jenjang", ""),
+        "kelas_fase": p.get("kelas", ""),
+        "mata_pelajaran": p.get("mata_pelajaran", ""),
+        "elemen": p.get("materi", ""),
+        "sub_elemen": p.get("submateri", ""),
+        "capaian_pembelajaran": p.get("kompetensi", ""),
+        "level_kognitif": p.get("level_kognitif", ""),
+        "kko": p.get("kko", ""),
+        "konteks": p.get("konteks", ""),
+        "jenis_soal": p.get("jenis_soal", ""),
+        "stimulus": p.get("stimulus", ""),
+        "gambar_grafik_tabel": ", ".join(filter(None, [
+            "Gambar" if p.get("hasImage") else "",
+            "Grafik" if p.get("hasGraph") else "",
+            "Tabel" if p.get("hasTable") else ""
+        ])),
+        "jumlah_kata": p.get("jumlah_kata", 200),
+        "pokok_soal": p.get("pokok_soal", ""),
+        "kunci": p.get("answer", ""),
+        "pengecoh": p.get("distractors", 3),
+        "penjelasan": p.get("explanation", ""),
+        "indikator": p.get("indikator", "")
+    }
+    _record_database_transaction("Simpan soal", "questions", cur.lastrowid, json.dumps(transaksi_details, ensure_ascii=False))
+    _sync_management_workbook({"Opsi & Kunci", "Transaksi"})
     return jsonify(id=cur.lastrowid, ok=True), 201
 
 
@@ -925,4 +1490,6 @@ def export_docx():
     return send_file(output, as_attachment=True, download_name="bank-soal-pengen.docx", mimetype="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=False, use_reloader=False)
+    import os
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)

@@ -1,0 +1,76 @@
+/* =========================================================
+   PENGEN APP - MAIN STYLESHEET (Entry Point)
+   ========================================================= */
+
+/* Import order matters: variables → base → components → layout */
+@import "./variables.css";
+@import "./base.css";
+@import "./components.css";
+@import "./layout.css";
+
+/* =========================================================
+   PAGE-SPECIFIC OVERRIDES (minimal)
+   ========================================================= */
+
+/* Login page */
+.login-card {
+  background: var(--color-card);
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+  width: 100%;
+  max-width: 400px;
+  box-sizing: border-box;
+}
+
+.login-card h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+}
+
+.login-input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  margin: var(--space-2) 0;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-card);
+  font-size: var(--text-base);
+  box-sizing: border-box;
+}
+
+.login-input:focus {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: var(--shadow-focus);
+}
+
+.login-btn {
+  width: 100%;
+  padding: var(--space-2);
+  background: var(--color-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: var(--text-base);
+}
+
+.login-btn:hover {
+  background: var(--color-primary-hover);
+}
+
+.login-hint {
+  margin-top: var(--space-4);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.login-hint code {
+  background: var(--color-canvas);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}
+
+/* Database / Settings pages - reuse card-panel, form-grid etc. */

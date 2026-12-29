@@ -26,6 +26,8 @@ Aplikasi web lokal untuk mengelola database taksonomi pembelajaran dan menyusun 
 
 5. Buka `http://127.0.0.1:5000` di browser.
 
+> **VS Code:** jalankan task **Run Flask app** dengan `Ctrl+Shift+B`, lalu buka `http://127.0.0.1:5000`. Jangan gunakan **Go Live / Live Server**: itu hanya server file statis di port `5500` dan tidak menyediakan route Flask seperti `/logout` atau `/api/...`.
+
 ## Mengaktifkan generasi AI sungguhan
 Atur environment variable sebelum menjalankan aplikasi. Contoh PowerShell:
 
