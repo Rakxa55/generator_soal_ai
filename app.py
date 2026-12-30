@@ -574,7 +574,11 @@ def _sync_management_workbook(sheet_names=None):
     }
     if sheet_names is not None:
         sheets = {name: sheet for name, sheet in sheets.items() if name in sheet_names}
-    sync_excel_sheets(sheets, EXCEL_WORKBOOK_PATH)
+    # Try to sync to Excel, but don't fail the API if Excel is corrupt/missing
+    try:
+        sync_excel_sheets(sheets, EXCEL_WORKBOOK_PATH)
+    except Exception as e:
+        app.logger.warning(f"Excel sync skipped (file may be corrupt/missing): {e}")
     return data
 
 
