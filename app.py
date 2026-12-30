@@ -206,6 +206,8 @@ def init_db():
             db.execute("ALTER TABLE users ADD COLUMN is_active INTEGER DEFAULT 1")
         if "updated_at" not in cols:
             db.execute("ALTER TABLE users ADD COLUMN updated_at TEXT")
+        if "nomor_telepon" not in cols:
+            db.execute("ALTER TABLE users ADD COLUMN nomor_telepon TEXT")
         db.execute("""CREATE TABLE IF NOT EXISTS access_logs (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             user_id INTEGER,
@@ -1402,7 +1404,7 @@ def list_users():
         return jsonify(error="Login diperlukan."), 401
     with connect() as db:
         rows = db.execute(
-            "SELECT id, username, email, nama_lengkap, role, is_active, created_at, last_access, updated_at FROM users ORDER BY id DESC"
+            "SELECT id, username, email, nama_lengkap, nomor_telepon, role, is_active, created_at, last_access, updated_at FROM users ORDER BY id DESC"
         ).fetchall()
     return jsonify([dict(r) for r in rows])
 
@@ -1419,6 +1421,7 @@ def create_user():
     role = str(p.get("role", "user")).strip()
     email = str(p.get("email", "")).strip()
     nama_lengkap = str(p.get("nama_lengkap", "")).strip()
+    nomor_telepon = str(p.get("nomor_telepon", "")).strip()
     is_active = int(p.get("is_active", 1))
     if not username:
         return jsonify(error="Username wajib diisi."), 400
@@ -1431,12 +1434,12 @@ def create_user():
     try:
         with connect() as db:
             cur = db.execute(
-                "INSERT INTO users(username, password, role, email, nama_lengkap, is_active, updated_at) VALUES(?, ?, ?, ?, ?, ?, datetime('now'))",
-                (username, password, role, email, nama_lengkap, is_active),
+                "INSERT INTO users(username, password, role, email, nama_lengkap, nomor_telepon, is_active, updated_at) VALUES(?, ?, ?, ?, ?, ?, ?, datetime('now'))",
+                (username, password, role, email, nama_lengkap, nomor_telepon, is_active),
             )
         return jsonify(
             id=cur.lastrowid, username=username, role=role, email=email,
-            nama_lengkap=nama_lengkap, is_active=is_active,
+            nama_lengkap=nama_lengkap, nomor_telepon=nomor_telepon, is_active=is_active,
         ), 201
     except sqlite3.IntegrityError:
         return jsonify(error="Username sudah terdaftar."), 409

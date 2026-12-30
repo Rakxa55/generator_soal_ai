@@ -752,6 +752,7 @@
               <tr>
                 <th>Email</th>
                 <th>Nama Lengkap</th>
+                <th>Nomor Telepon</th>
                 <th>Aktif</th>
                 <th>Terakhir Diperbarui</th>
                 <th>Aksi</th>
@@ -1066,6 +1067,7 @@
             { key: "password", label: "Password", type: "password", required: true },
             { key: "email", label: "Email", required: true },
             { key: "nama_lengkap", label: "Nama Lengkap", required: true },
+            { key: "nomor_telepon", label: "Nomor Telepon", required: true },
             {
               key: "role",
               label: "Role",
@@ -1234,13 +1236,14 @@
         setTableCount("usersCount", users.length);
         if (!users.length) {
           const tr = body.insertRow();
-          appendTextCell(tr, "Belum ada user.", "text-left").colSpan = 5;
+          appendTextCell(tr, "Belum ada user.", "text-left").colSpan = 6;
           return;
         }
         users.forEach((u) => {
           const tr = body.insertRow();
           appendTextCell(tr, u.email || "", "text-left");
           appendTextCell(tr, u.nama_lengkap || "", "text-left");
+          appendTextCell(tr, u.nomor_telepon || "", "text-left");
           appendTextCell(tr, u.is_active ? "Aktif" : "Tidak Aktif", "text-left");
           appendTextCell(tr, u.updated_at || "-", "text-left");
           const actions = appendTextCell(tr, "", "table-actions");
@@ -1353,6 +1356,7 @@
         }
         if (activeTable === "users") {
           payload.role = payload.role || "user";
+          payload.nomor_telepon = String(payload.nomor_telepon || "").trim();
           payload.is_active = Number(payload.is_active) || 1;
         }
         if (activeTable !== "opsi" && activeTable !== "kko" && method === "PUT") {
