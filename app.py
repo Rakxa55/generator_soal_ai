@@ -1312,36 +1312,12 @@ def generate():
         result = call_ai(p, client, model)
         result["generation_mode"] = "ai"
         return jsonify(result)
-    except openai.APIStatusError as e:
-        app.logger.error(f"AI API status error: {e.status_code}: {e}")
-        if e.status_code == 404:
-            return jsonify(error="Model tidak ditemukan. Periksa nama model di pengaturan."), 502
-        messages = {
-            400: "Provider menolak permintaan. Periksa model dan konfigurasi provider.",
-            401: "API key ditolak. Periksa key di environment variable.",
-            403: "Akses ditolak. Periksa izin akun atau akses ke model.",
-            429: "Kuota atau batas permintaan tercapai. Periksa billing dan limit akun.",
-        }
-        message = messages.get(e.status_code, "Provider AI tidak tersedia. Coba lagi nanti.")
-        return jsonify(error=message), 502
-    except openai.APIConnectionError:
-        app.logger.error("AI connection error")
-        return jsonify(error="Tidak dapat terhubung ke provider AI. Periksa Base URL dan koneksi internet."), 502
-    except json.JSONDecodeError as e:
-        app.logger.error(f"JSON decode error: {e}")
-        return jsonify(error="Respons provider tidak valid. Coba lagi."), 502
-    except (KeyError, IndexError, TypeError) as e:
-        app.logger.error(f"Response structure error: {type(e).__name__}: {e}")
-        return jsonify(error="Struktur respons provider tidak lengkap. Coba lagi."), 502
-    except openai.OpenAIError as e:
-        app.logger.error(f"OpenAI error: {e}")
-        return jsonify(error="Permintaan ke provider AI gagal. Periksa konfigurasi."), 502
-    except RuntimeError as e:
-        app.logger.error(f"Runtime error: {e}")
-        return jsonify(error=f"Gagal memproses respons AI: {str(e)[:200]}"), 502
     except Exception as e:
-        app.logger.exception("Unexpected error in generate")
-        return jsonify(error="Terjadi kesalahan internal. Coba lagi nanti."), 500
+        app.logger.warning(f"AI generation failed, falling back to demo: {type(e).__name__}: {e}")
+        result = fallback_generate(p)
+        result["generation_mode"] = "demo"
+        result["fallback_reason"] = str(e)[:200]
+        return jsonify(result)
 
 @app.get("/api/questions")
 @limiter.limit("60 per minute")

@@ -437,6 +437,17 @@
       level.addEventListener("change", render);
       load();
 
+      // Logout handler
+      document.querySelectorAll(".logout-float").forEach((el) => {
+        el.addEventListener("click", async (e) => {
+          e.preventDefault();
+          try {
+            await fetch("/logout", { method: "GET", credentials: "include" });
+          } catch (_) {}
+          window.location.href = "/login";
+        });
+      });
+
 </script>
     <footer class="site-footer">
       <span>PENGEN</span>

@@ -141,6 +141,7 @@
         border: 1px solid var(--border);
         border-radius: 8px;
         background: var(--paper);
+        padding: 8px;
       }
       table.admin {
         width: 100%;
@@ -282,10 +283,10 @@
       .status.err { color: var(--red); }
       .status.info { color: var(--muted); }
       .note {
-        border-left: 3px solid var(--violet);
-        padding: 10px 14px;
+        border: 1px solid var(--violet);
+        padding: 12px 16px;
         background: #eff6ff;
-        border-radius: 0 7px 7px 0;
+        border-radius: 8px;
         color: #334155;
         font-size: 0.85rem;
         margin-top: 10px;
@@ -620,6 +621,17 @@
       loadStats();
       loadUsers();
       loadLogs();
+
+      // Logout handler
+      document.querySelectorAll(".logout-float").forEach((el) => {
+        el.addEventListener("click", async (e) => {
+          e.preventDefault();
+          try {
+            await fetch("/logout", { method: "GET", credentials: "include" });
+          } catch (_) {}
+          window.location.href = "/login";
+        });
+      });
 
 </script>
 <a class="logout-float" href="/logout" aria-label="Keluar dari aplikasi" title="Keluar">
