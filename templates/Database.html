@@ -758,7 +758,7 @@
                 <th>Aksi</th>
               </tr>
             </thead>
-            <tbody id="usersBody"><tr><td colspan="5">Memuat...</td></tr></tbody>
+            <tbody id="usersBody"><tr><td colspan="6">Memuat...</td></tr></tbody>
           </table>
         </div>
       </details>
@@ -886,6 +886,23 @@
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || "Permintaan gagal.");
         return data;
+      }
+
+      // Verify admin authentication on page load
+      async function verifyAdminAccess() {
+        try {
+          const me = await apiJson("/api/me");
+          if (!me.authenticated || me.role !== "admin") {
+            setStatus("Akses ditolak: halaman ini hanya untuk admin. Mengalihkan ke halaman utama...", true);
+            setTimeout(() => window.location.href = "/", 2000);
+            return false;
+          }
+          return true;
+        } catch (err) {
+          setStatus("Sesi tidak valid atau tidak terautentikasi. Mengalihkan ke login...", true);
+          setTimeout(() => window.location.href = "/login", 2000);
+          return false;
+        }
       }
 
       async function loadJenjangOptions() {
@@ -1128,9 +1145,17 @@
       }
 
       function renderManagementTables(data) {
+        // Defensive: ensure data exists and has expected arrays
+        data = data || {};
+        const kko = Array.isArray(data.kko) ? data.kko : [];
+        const konteks = Array.isArray(data.konteks) ? data.konteks : [];
+        const jenis_soal = Array.isArray(data.jenis_soal) ? data.jenis_soal : [];
+        const dropdown_options = data.dropdown_options || { answer: [], distractors: [] };
+        const transaksi = Array.isArray(data.transaksi) ? data.transaksi : [];
+
         const kkoBody = document.getElementById("kkoBody");
         kkoBody.replaceChildren();
-        data.kko.forEach((item) => {
+        kko.forEach((item) => {
           const row = kkoBody.insertRow();
           appendTextCell(row, item.level);
           appendTextCell(row, item.tingkatan_kognitif, "text-left");
@@ -1141,26 +1166,26 @@
             makeTableAction("Hapus", "del", () => deleteKko(item)),
           );
         });
-        if (!data.kko.length) {
+        if (!kko.length) {
           const row = kkoBody.insertRow();
           appendTextCell(row, "Belum ada KKO.", "text-left").colSpan = 4;
         }
-        setTableCount("kkoCount", data.kko.length);
+        setTableCount("kkoCount", kko.length);
 
-        renderListTable("konteksBody", data.konteks, "konteks");
-        setTableCount("konteksCount", data.konteks.length);
-        renderListTable("jenisSoalBody", data.jenis_soal, "jenis_soal");
-        setTableCount("jenisSoalCount", data.jenis_soal.length);
+        renderListTable("konteksBody", konteks, "konteks");
+        setTableCount("konteksCount", konteks.length);
+        renderListTable("jenisSoalBody", jenis_soal, "jenis_soal");
+        setTableCount("jenisSoalCount", jenis_soal.length);
 
         const opsiBody = document.getElementById("opsiBody");
         opsiBody.replaceChildren();
         [
-          { id: "answer", name: "Kunci", values: data.dropdown_options.answer },
-          { id: "distractors", name: "Pengecoh", values: data.dropdown_options.distractors },
+          { id: "answer", name: "Kunci", values: dropdown_options.answer || [] },
+          { id: "distractors", name: "Pengecoh", values: dropdown_options.distractors || [] },
         ].forEach((item) => {
           const row = opsiBody.insertRow();
           appendTextCell(row, item.name, "text-left");
-          appendTextCell(row, item.values.join(", "), "text-left");
+          appendTextCell(row, (item.values || []).join(", "), "text-left");
           const actions = appendTextCell(row, "", "table-actions");
           actions.append(makeTableAction("Edit", "", () => openTableEditor("opsi", item)));
         });
@@ -1179,7 +1204,7 @@
           }
         }
 
-        data.transaksi.forEach((item) => {
+        transaksi.forEach((item) => {
           const d = parseTransaksiDetails(item.details);
           const row = transaksiBody.insertRow();
           appendTextCell(row, item.event);
@@ -1205,18 +1230,20 @@
           appendTextCell(row, item.actor || "");
           appendTextCell(row, item.created_at || "");
         });
-        if (!data.transaksi.length) {
+        if (!transaksi.length) {
           const row = transaksiBody.insertRow();
           appendTextCell(row, "Belum ada transaksi.", "text-left").colSpan = 22;
         }
-        setTableCount("transaksiCount", data.transaksi.length);
+        setTableCount("transaksiCount", transaksi.length);
       }
 
       async function loadManagementTables() {
         try {
           const data = await apiJson("/api/database/tables");
-          renderManagementTables(data);
+          console.log("[Database] loadManagementTables data:", data);
+          renderManagementTables(data || {});
         } catch (err) {
+          console.error("[Database] loadManagementTables error:", err);
           setStatus(err.message, true);
         }
       }
@@ -1224,8 +1251,10 @@
       async function loadUsersTable() {
         try {
           const users = await apiJson("/api/users");
-          renderUsersTable(users);
+          console.log("[Database] loadUsersTable users:", users);
+          renderUsersTable(users || []);
         } catch (err) {
+          console.error("[Database] loadUsersTable error:", err);
           setStatus(err.message, true);
         }
       }
@@ -1514,9 +1543,14 @@
         if (currentPage < totalPages) loadRows(currentPage + 1);
       });
 
-      loadJenjangOptions().then(() => loadRows(1));
-      loadManagementTables();
-      loadUsersTable();
+      // Verify admin access before loading data
+      verifyAdminAccess().then((ok) => {
+        if (ok) {
+          loadJenjangOptions().then(() => loadRows(1));
+          loadManagementTables();
+          loadUsersTable();
+        }
+      });
 
 </script>
 
